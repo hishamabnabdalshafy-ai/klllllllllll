@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لقطها - اشتري بذكاء .. وكسب أكثر | المنصة المتكاملة</title>
+  <!-- خط Cairo العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#07101D',
+              900: '#0B192C',
+              800: '#132744',
+              700: '#1D375E',
+            },
+            gold: {
+              400: '#F8D44C',
+              500: '#F3C623',
+              600: '#D9AD14',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #EEF2F6;
+      color: #0B192C;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* خلفية النجوم لشاشة الترحيب والمكافآت */
+    .sparkle-bg {
+      background-image: radial-gradient(#F3C623 1px, transparent 1px), radial-gradient(#ffffff33 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+
+    /* إطار الهاتف على الشاشات المتوسطة والكبيرة */
+    @media (min-width: 768px) {
+      .phone-frame {
+        width: 410px;
+        height: 810px;
+        border-radius: 46px;
+        border: 12px solid #07101D;
+        box-shadow: 0 25px 60px -15px rgba(11, 25, 44, 0.35), 0 0 0 2px #1e293b;
+        overflow: hidden;
+        position: relative;
+        background: #F4F6F9;
+      }
+    }
+    @media (max-width: 767px) {
+      .phone-frame {
+        width: 100%;
+        min-height: calc(100vh - 64px);
+        background: #F4F6F9;
+        position: relative;
+      }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- الشريط العلوي للتبديل بين البيئات الثلاث (تطبيق العميل / لوحة التاجر / لوحة الإدارة) -->
+  <header class="bg-navy-950 text-white sticky top-0 z-50 border-b border-navy-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- شعار المنصة -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gold-500 text-navy-900 flex items-center justify-center shadow-md font-black text-xl">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-lg sm:text-xl text-gold-500 tracking-wide">لقطها</span>
+            <span class="hidden sm:inline-block text-[11px] bg-navy-800 text-gold-400 px-2 py-0.5 rounded-full border border-gold-500/30 font-semibold">منصة متكاملة MVP</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">ترابط لحظي بين العميل والتاجر والإدارة</p>
+        </div>
+      </div>
+
+      <!-- أزرار التبديل بين الواجهات الثلاث -->
+      <div class="flex items-center bg-navy-900 p-1 rounded-2xl border border-navy-700 shadow-inner">
+        <button onclick="switchRole('customer')" id="role-btn-customer" class="role-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-gold-500 text-navy-900 shadow cursor-pointer">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>تطبيق العميل</span>
+        </button>
+        <button onclick="switchRole('merchant')" id="role-btn-merchant" class="role-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer relative">
+          <i class="fa-solid fa-store"></i>
+          <span>لوحة التاجر</span>
+          <i id="merchant-lock-icon" class="fa-solid fa-lock text-[10px] text-gold-400"></i>
+        </button>
+        <button onclick="switchRole('admin')" id="role-btn-admin" class="role-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white relative cursor-pointer">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>لوحة الإدارة</span>
+          <i id="admin-lock-icon" class="fa-solid fa-lock text-[10px] text-gold-400"></i>
+          <span id="admin-pending-badge" class="hidden absolute -top-1.5 -left-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">1</span>
+        </button>
+      </div>
+
+      <!-- زر إعادة ضبط البيانات التجريبية -->
+      <button onclick="resetDemoData()" title="إعادة تعيين البيانات التجريبية" class="hidden md:flex items-center gap-1.5 text-xs bg-navy-800 hover:bg-navy-700 text-slate-300 px-3 py-2 rounded-xl border border-navy-700 transition cursor-pointer">
+        <i class="fa-solid fa-rotate-right text-gold-500"></i>
+        <span>إعادة ضبط</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- حاوية الإشعارات العائمة (Toast) -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- نافذة تسجيل الدخول بكلمة سر (للتاجر أو الأدمن) -->
+  <div id="modal-auth-gate" class="hidden fixed inset-0 bg-navy-950/85 backdrop-blur-xs z-[90] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center text-xl">
+            <i id="auth-gate-icon" class="fa-solid fa-lock"></i>
+          </div>
+          <div>
+            <h3 id="auth-gate-title" class="font-black text-base text-navy-900">تسجيل الدخول للوحة</h3>
+            <p id="auth-gate-subtitle" class="text-xs text-slate-500">أدخل كلمة السر للوصول إلى صلاحياتك</p>
+          </div>
+        </div>
+        <button onclick="closeAuthGate()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitAuthGate(event)" class="space-y-4 text-right">
+        <div id="auth-store-select-wrap" class="hidden">
+          <label class="block text-xs font-bold text-navy-900 mb-1">اختر المعرض</label>
+          <select id="auth-store-select" onchange="prefillStorePasswordHint()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-navy-900"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-navy-900 mb-1">كلمة السر</label>
+          <div class="relative">
+            <input type="password" id="auth-password-input" required placeholder="أدخل كلمة السر..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy-900 focus:outline-none focus:border-gold-500" />
+            <button type="button" onclick="toggleAuthPasswordVisibility()" class="absolute left-3 top-2.5 text-slate-400 hover:text-navy-900 text-xs cursor-pointer">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <p id="auth-demo-hint" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 font-semibold"></p>
+        </div>
+
+        <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-gold-400 font-black text-sm py-3 rounded-xl shadow transition cursor-pointer">
+          دخول آمن إلى اللوحة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء معرض جديد (متاحة من تطبيق العميل أو التاجر أو الأدمن) -->
+  <div id="modal-create-store" class="hidden fixed inset-0 bg-navy-950/85 backdrop-blur-xs z-[90] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gold-500 text-navy-900 flex items-center justify-center text-lg font-black">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-base text-navy-900">إنشاء معرض / متجر جديد</h3>
+            <p class="text-xs text-slate-500">حدد بيانات المعرض وكلمة سر لوحة التاجر الخاصة به</p>
+          </div>
+        </div>
+        <button onclick="closeCreateStoreModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewStore(event)" class="space-y-3 text-right text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">اسم المعرض</label>
+            <input type="text" id="new-store-name" required placeholder="مثال: Golden Style" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">التصنيف الرئيسي</label>
+            <select id="new-store-cat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold">
+              <option value="ملابس وأحذية">ملابس وأحذية</option>
+              <option value="أجهزة إلكترونية">أجهزة إلكترونية</option>
+              <option value="أثاث منزلي">أثاث منزلي</option>
+              <option value="ملابس وشنط">ملابس وشنط</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">العنوان / الفرع</label>
+            <input type="text" id="new-store-location" required placeholder="مثال: مول مصر - 6 أكتوبر" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">كلمة سر لوحة التاجر</label>
+            <input type="text" id="new-store-password" required value="store123" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-navy-900" />
+          </div>
+        </div>
+
+        <div id="new-store-auto-approve-wrap" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center gap-2">
+          <input type="checkbox" id="new-store-auto-approve" checked class="rounded" />
+          <label for="new-store-auto-approve" class="font-bold text-emerald-800">اعتماد وتفعيل المعرض فوراً (صلاحية الأدمن)</label>
+        </div>
+
+        <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm py-3 rounded-xl shadow transition cursor-pointer">
+          حفظ وإنشاء المعرض
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. تطبيق العميل (واجهة الموبايل التفاعلية) -->
+  <!-- ===================================================================== -->
+  <main id="view-customer" class="flex-1 flex flex-col md:flex-row items-center justify-center py-0 md:py-6 px-0 md:px-6 gap-8 max-w-7xl mx-auto w-full">
+    
+    <!-- إطار الهاتف الذكي -->
+    <div class="phone-frame flex flex-col shadow-2xl">
+      <!-- شريط الحالة العلوي للهاتف -->
+      <div class="bg-navy-900 text-white px-6 pt-2.5 pb-1.5 flex items-center justify-between text-xs font-semibold shrink-0 z-20">
+        <span>9:41</span>
+        <div class="hidden md:block w-24 h-4 bg-navy-950 rounded-full"></div>
+        <div class="flex items-center gap-1.5 text-[11px]">
+          <i class="fa-solid fa-signal"></i>
+          <i class="fa-solid fa-wifi"></i>
+          <i class="fa-solid fa-battery-full text-gold-500"></i>
+        </div>
+      </div>
+
+      <!-- شاشة الترحيب وإنشاء الحساب / تسجيل الدخول -->
+      <div id="app-splash" class="flex-1 bg-navy-900 sparkle-bg text-white flex flex-col items-center justify-between p-6 text-center relative overflow-y-auto">
+        <div class="mt-2 flex flex-col items-center animate-float">
+          <div class="relative w-28 h-28 flex items-center justify-center mb-2">
+            <div class="absolute inset-0 bg-gold-500/20 rounded-full blur-2xl"></div>
+            <svg viewBox="0 0 140 140" class="w-24 h-24 drop-shadow-2xl">
+              <rect x="10" y="38" width="22" height="5" rx="2.5" fill="#F3C623" />
+              <rect x="4" y="52" width="28" height="5" rx="2.5" fill="#F3C623" />
+              <rect x="14" y="66" width="18" height="5" rx="2.5" fill="#F3C623" />
+              <path d="M52 38 C52 22, 88 22, 88 38" fill="none" stroke="#F8D44C" stroke-width="6" stroke-linecap="round"/>
+              <rect x="38" y="38" width="64" height="68" rx="14" fill="url(#goldGrad)" />
+              <circle cx="54" cy="48" r="3.5" fill="#0B192C" />
+              <circle cx="86" cy="48" r="3.5" fill="#0B192C" />
+              <g transform="translate(88, 52) rotate(15)">
+                <rect x="0" y="0" width="28" height="38" rx="6" fill="#FFFFFF" />
+                <circle cx="14" cy="9" r="3" fill="#0B192C" />
+                <text x="14" y="28" text-anchor="middle" fill="#0B192C" font-size="13" font-weight="900">%</text>
+              </g>
+              <defs>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F8D44C"/>
+                  <stop offset="100%" stop-color="#D9AD14"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 class="text-4xl font-black text-gold-500 tracking-tight mb-1 drop-shadow">لقطها</h1>
+          <p class="text-sm text-slate-200 font-semibold">اشتري بذكاء .. وكسب أكثر</p>
+        </div>
+
+        <!-- تبويب تسجيل دخول سريع أو إنشاء حساب جديد -->
+        <div class="w-full bg-navy-800/85 border border-gold-500/25 rounded-3xl p-4 space-y-3 text-right backdrop-blur-xs">
+          <div class="grid grid-cols-2 bg-navy-950 p-1 rounded-xl text-xs font-extrabold">
+            <button type="button" id="auth-tab-login" onclick="switchCustomerAuthTab('login')" class="py-1.5 rounded-lg bg-gold-500 text-navy-900 cursor-pointer">تسجيل دخول</button>
+            <button type="button" id="auth-tab-signup" onclick="switchCustomerAuthTab('signup')" class="py-1.5 rounded-lg text-slate-300 cursor-pointer">إنشاء حساب جديد</button>
+          </div>
+
+          <div id="customer-login-panel" class="space-y-2.5">
+            <label class="block text-[11px] text-slate-300 font-bold">اختر حساب العميل للدخول:</label>
+            <select id="customer-login-select" class="w-full bg-navy-950 text-white border border-navy-700 rounded-xl px-3 py-2 text-xs font-bold"></select>
+            <button type="button" onclick="enterApp()" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm py-3 rounded-2xl shadow-lg transition cursor-pointer">
+              دخول إلى التطبيق
+            </button>
+          </div>
+
+          <form id="customer-signup-panel" onsubmit="registerNewCustomer(event)" class="hidden space-y-2 text-xs">
+            <input type="text" id="signup-name" required placeholder="الاسم الكامل (مثال: يوسف حسن)" class="w-full bg-navy-950 text-white border border-navy-700 rounded-xl px-3 py-2 font-semibold" />
+            <input type="text" id="signup-contact" required placeholder="البريد الإلكتروني أو رقم الهاتف" class="w-full bg-navy-950 text-white border border-navy-700 rounded-xl px-3 py-2 font-semibold" />
+            <input type="text" id="signup-ref" placeholder="كود إحالة صديق (اختياري - مثال: WASLA123)" class="w-full bg-navy-950 text-white border border-navy-700 rounded-xl px-3 py-2 font-semibold uppercase" />
+            <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm py-2.5 rounded-2xl shadow-lg transition cursor-pointer">
+              إنشاء حساب وبدء التسوق
+            </button>
+          </form>
+        </div>
+
+        <button type="button" onclick="openCreateStoreModal('customer')" class="w-full bg-navy-800/80 hover:bg-navy-700 text-gold-400 border border-gold-500/30 font-bold text-xs py-2.5 rounded-2xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-store"></i>
+          <span>هل لديك معرض؟ قدّم طلب إنشاء معرض جديد</span>
+        </button>
+      </div>
+
+      <!-- واجهة التطبيق الداخلية -->
+      <div id="app-main-shell" class="hidden flex-1 flex flex-col overflow-hidden bg-[#F4F6F9]">
+        <div id="app-screen-container" class="flex-1 overflow-y-auto pb-24">
+          
+          <!-- شاشة الرئيسية (HOME) -->
+          <div id="screen-home" class="app-screen">
+            <div class="bg-navy-900 text-white px-5 pt-3 pb-6 rounded-b-[28px] shadow-md">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl font-black text-gold-500">لقطها</span>
+                  <span class="text-sm text-slate-200 font-semibold">أهلاً بك، <span id="home-user-name">أحمد</span> 👋</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="navigateCustomer('rewards')" class="bg-navy-800 border border-gold-500/40 px-2.5 py-1 rounded-full flex items-center gap-1 text-xs font-bold text-gold-400 cursor-pointer">
+                    <i class="fa-solid fa-coins text-gold-500"></i>
+                    <span id="home-points-pill">1,250</span>
+                  </button>
+                  <button onclick="showNotificationsModal()" class="w-9 h-9 rounded-full bg-navy-800 flex items-center justify-center relative hover:bg-navy-700 transition cursor-pointer">
+                    <i class="fa-solid fa-bell text-slate-200 text-sm"></i>
+                    <span class="w-2 h-2 bg-gold-500 rounded-full absolute top-2 right-2.5"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative">
+                <input type="text" id="home-search-input" onkeyup="handleHomeSearch(event)" placeholder="ابحث عن منتج أو معرض..." class="w-full bg-white text-navy-900 placeholder-slate-400 text-sm font-medium rounded-2xl py-3 pr-10 pl-4 focus:outline-none focus:ring-2 focus:ring-gold-500 shadow-sm" />
+                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3.5 top-3.5 text-sm"></i>
+              </div>
+            </div>
+
+            <div class="px-4 -mt-3 space-y-5">
+              <!-- بانر الخصومات -->
+              <div class="bg-gradient-to-l from-navy-900 via-navy-800 to-gold-500 rounded-2xl p-4 text-white shadow-lg relative overflow-hidden flex items-center justify-between">
+                <div class="z-10 max-w-[65%]">
+                  <span class="inline-block bg-gold-500 text-navy-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1">عروض حصرية</span>
+                  <h2 class="text-sm font-bold leading-snug">خصومات تصل إلى</h2>
+                  <div class="text-3xl font-black text-gold-400 leading-none my-1">70%</div>
+                  <p class="text-[11px] text-slate-200 mb-2.5">واكسب نقاط مع كل عملية شراء</p>
+                  <button onclick="navigateCustomer('products')" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow cursor-pointer">
+                    <span>اكتشف العروض</span>
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                  </button>
+                </div>
+                <div class="w-24 h-24 rounded-2xl bg-white/15 backdrop-blur-sm flex flex-col items-center justify-center border border-white/20 shrink-0">
+                  <i class="fa-solid fa-tags text-4xl text-navy-900 drop-shadow"></i>
+                  <span class="text-[10px] font-black text-navy-950 mt-1">كاش باك فوري</span>
+                </div>
+              </div>
+
+              <!-- الأقسام الرئيسية -->
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <h3 class="font-extrabold text-navy-900 text-base">الأقسام الرئيسية</h3>
+                  <button onclick="filterProductsByCat('الكل')" class="text-xs font-bold text-navy-700 hover:text-gold-600 cursor-pointer">عرض الكل</button>
+                </div>
+                <div class="grid grid-cols-4 gap-2.5 text-center">
+                  <button onclick="filterProductsByCat('ملابس')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-shirt"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">ملابس</span>
+                  </button>
+                  <button onclick="filterProductsByCat('أجهزة')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-tv"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">أجهزة</span>
+                  </button>
+                  <button onclick="filterProductsByCat('أحذية')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center text-lg"><i class="fa-solid fa-shoe-prints"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">أحذية</span>
+                  </button>
+                  <button onclick="filterProductsByCat('أثاث')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-couch"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">أثاث</span>
+                  </button>
+                  <button onclick="filterProductsByCat('إكسسوارات')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">ساعات</span>
+                  </button>
+                  <button onclick="filterProductsByCat('شنط')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg"><i class="fa-solid fa-bag-shopping"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">شنط</span>
+                  </button>
+                  <button onclick="filterProductsByCat('أجهزة')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-mobile-screen"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">موبايلات</span>
+                  </button>
+                  <button onclick="navigateCustomer('stores')" class="bg-white p-2.5 rounded-2xl shadow-sm hover:shadow transition flex flex-col items-center gap-1.5 border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-gold-600 flex items-center justify-center text-lg"><i class="fa-solid fa-store"></i></div>
+                    <span class="text-[11px] font-bold text-navy-900">المعارض</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- عروض تستاهل -->
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <h3 class="font-extrabold text-navy-900 text-base">عروض تستاهل 🔥</h3>
+                  <button onclick="navigateCustomer('products')" class="text-xs font-bold text-navy-700 hover:text-gold-600 cursor-pointer">عرض الكل</button>
+                </div>
+                <div id="home-featured-products" class="grid grid-cols-2 gap-3 pb-4"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- شاشة المنتجات (PRODUCTS) -->
+          <div id="screen-products" class="app-screen hidden">
+            <div class="bg-navy-900 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow">
+              <button onclick="navigateCustomer('home')" class="w-8 h-8 rounded-full bg-navy-800 flex items-center justify-center text-sm cursor-pointer">
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+              <h2 class="font-extrabold text-base">المنتجات والعروض</h2>
+              <button onclick="toggleSortOrder()" title="ترتيب حسب السعر" class="w-8 h-8 rounded-full bg-navy-800 flex items-center justify-center text-xs text-gold-400 cursor-pointer">
+                <i class="fa-solid fa-arrow-down-wide-short"></i>
+              </button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="relative">
+                <input type="text" id="products-search-input" oninput="renderCustomerProducts()" placeholder="ابحث باسم المنتج أو المعرض..." class="w-full bg-white text-navy-900 text-xs font-medium rounded-xl py-2.5 pr-9 pl-3 border border-slate-200 focus:outline-none focus:border-gold-500" />
+                <i class="fa-solid fa-search text-slate-400 absolute right-3 top-3 text-xs"></i>
+              </div>
+
+              <div id="category-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+              <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] text-amber-900">
+                <span><i class="fa-solid fa-circle-info text-gold-600 ml-1"></i> الكاش باك: <strong id="info-fashion-cb">2.5%</strong> ملابس/أحذية • <strong id="info-elec-cb">1.5%</strong> أجهزة</span>
+                <span class="font-bold">4 نقاط = 1 ج.م</span>
+              </div>
+
+              <div id="products-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
+            </div>
+          </div>
+
+          <!-- شاشة تفاصيل المنتج (PRODUCT DETAIL) -->
+          <div id="screen-product-detail" class="app-screen hidden">
+            <div class="bg-white min-h-full pb-6">
+              <div class="px-4 py-3 flex items-center justify-between border-b border-slate-100 sticky top-0 bg-white/95 backdrop-blur z-10">
+                <button onclick="navigateCustomer('products')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-navy-900 cursor-pointer">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <span class="font-bold text-sm text-navy-900">تفاصيل المنتج</span>
+                <button onclick="toggleWishlistCurrent()" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer">
+                  <i class="fa-regular fa-heart"></i>
+                </button>
+              </div>
+
+              <div class="relative bg-slate-50 p-6 flex items-center justify-center h-60">
+                <img id="detail-img" src="" alt="صورة المنتج" class="max-h-48 object-contain rounded-xl drop-shadow-md transition-transform duration-300 hover:scale-105" />
+                <span id="detail-discount-badge" class="absolute bottom-3 right-4 bg-red-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">
+                  خصم 40%
+                </span>
+              </div>
+
+              <div class="p-4 space-y-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span id="detail-category" class="text-[11px] font-bold text-navy-700 bg-slate-100 px-2.5 py-0.5 rounded-full">أحذية</span>
+                    <span id="detail-stock" class="text-[11px] font-semibold text-emerald-600">متوفر في المعرض</span>
+                  </div>
+                  <h1 id="detail-title" class="text-xl font-black text-navy-900 mt-1.5">كوتشي رياضي مريح</h1>
+                  
+                  <div class="flex items-center justify-between mt-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                    <div>
+                      <div class="flex items-baseline gap-2">
+                        <span id="detail-price" class="text-2xl font-black text-red-600">720 ج.م</span>
+                        <span id="detail-old-price" class="text-sm text-slate-400 line-through font-semibold">1,200 ج.م</span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">شامل خصم المعرض الحصري لمستخدمي لقطها</p>
+                    </div>
+                    <div class="bg-amber-100/80 border border-gold-500/40 px-3 py-1.5 rounded-xl text-center">
+                      <div class="flex items-center justify-center gap-1 text-navy-900 font-black text-sm">
+                        <i class="fa-solid fa-star text-gold-500"></i>
+                        <span id="detail-points">+72 نقطة</span>
+                      </div>
+                      <span id="detail-cashback-egp" class="text-[10px] font-bold text-amber-800 block">(تساوي 18 ج.م)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- معلومات المعرض -->
+                <div onclick="openStoreFromDetail()" class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between cursor-pointer hover:border-gold-500 transition shadow-sm">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-500 flex items-center justify-center text-xl font-black shrink-0">
+                      <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div>
+                      <h4 id="detail-store-name" class="font-extrabold text-sm text-navy-900">Sports House</h4>
+                      <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                        <span class="text-amber-500 font-bold"><i class="fa-solid fa-star"></i> <span id="detail-store-rating">4.8</span></span>
+                        <span>•</span>
+                        <span id="detail-store-location"><i class="fa-solid fa-location-dot text-red-500"></i> مول العرب - القاهرة</span>
+                      </div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
+                </div>
+
+                <!-- مقارنة الأسعار في معارض أخرى -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+                  <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-extrabold text-xs text-navy-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-scale-balanced text-gold-600"></i>
+                      <span>مقارنة الأسعار في معارض أخرى</span>
+                    </h4>
+                    <span class="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">أفضل سعر مضمون</span>
+                  </div>
+                  <div id="detail-price-comparison" class="space-y-2 text-xs"></div>
+                </div>
+
+                <!-- أزرار الإجراءات -->
+                <div class="space-y-2.5 pt-1">
+                  <button onclick="openDiscountModal()" class="w-full bg-gold-500 hover:bg-gold-400 active:scale-[0.99] text-navy-900 font-black text-base py-3.5 rounded-2xl shadow-lg shadow-gold-500/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>احصل على الخصم (QR Code)</span>
+                  </button>
+
+                  <button onclick="openUploadInvoiceModal()" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm py-3 rounded-2xl flex items-center justify-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-receipt text-gold-500"></i>
+                    <span>اشتريت المنتج؟ ارفع صورة الفاتورة</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- شاشة المعارض (STORES) -->
+          <div id="screen-stores" class="app-screen hidden">
+            <div class="bg-navy-900 text-white px-4 py-4 rounded-b-3xl shadow">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-black text-lg">المعارض والمتاجر المعتمدة</h2>
+                <button onclick="openCreateStoreModal('customer')" class="text-xs bg-gold-500 text-navy-900 px-2.5 py-1 rounded-full font-extrabold cursor-pointer">+ معرض جديد</button>
+              </div>
+              <div class="relative">
+                <input type="text" id="stores-search-input" oninput="renderStoresList()" placeholder="ابحث عن معرض أو تصنيف..." class="w-full bg-white text-navy-900 text-xs font-medium rounded-xl py-2.5 pr-9 pl-3 focus:outline-none" />
+                <i class="fa-solid fa-search text-slate-400 absolute right-3 top-3 text-xs"></i>
+              </div>
+            </div>
+            <div id="stores-list-container" class="p-4 space-y-3 pb-6"></div>
+          </div>
+
+          <!-- شاشة مكافآتي (REWARDS & CASHBACK) -->
+          <div id="screen-rewards" class="app-screen hidden">
+            <div class="bg-navy-900 sparkle-bg text-white px-5 pt-4 pb-8 rounded-b-[32px] text-center relative shadow-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-8"></span>
+                <h2 class="font-extrabold text-base">مكافآتي ومحفظة الكاش باك</h2>
+                <button onclick="openUploadInvoiceModal()" title="رفع فاتورة جديدة" class="w-8 h-8 rounded-full bg-navy-800 text-gold-400 flex items-center justify-center text-xs cursor-pointer">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+
+              <div class="w-20 h-20 mx-auto my-2 rounded-full bg-gradient-to-tr from-gold-600 to-gold-400 p-1.5 shadow-xl shadow-gold-500/20 flex items-center justify-center">
+                <div class="w-full h-full rounded-full border-2 border-navy-900/30 flex items-center justify-center text-navy-900 text-3xl">
+                  <i class="fa-solid fa-star"></i>
+                </div>
+              </div>
+
+              <div class="text-4xl font-black text-white mt-1">
+                <span id="rewards-total-points">1,250</span> <span class="text-xl text-gold-400">نقطة</span>
+              </div>
+              <p class="text-sm text-gold-400 font-bold mt-1">
+                تساوي <span id="rewards-egp-value">312.5</span> جنيه مصري
+              </p>
+
+              <div class="mt-4 flex gap-2 justify-center">
+                <button onclick="redeemPointsAction()" class="bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-xs px-5 py-2.5 rounded-xl shadow transition cursor-pointer">
+                  استخدم نقاطك الآن
+                </button>
+                <button onclick="openUploadInvoiceModal()" class="bg-navy-800 hover:bg-navy-700 text-white border border-gold-500/40 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer">
+                  <i class="fa-solid fa-camera text-gold-400 ml-1"></i> رفع فاتورة
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-navy-900 text-sm">آخر العمليات وسجل الفواتير</h3>
+                <span class="text-[11px] text-slate-500">تحديث لحظي</span>
+              </div>
+              <div id="rewards-history-list" class="space-y-2.5 pb-4"></div>
+            </div>
+          </div>
+
+          <!-- شاشة أهل صديقك (REFERRALS) -->
+          <div id="screen-refer" class="app-screen hidden">
+            <div class="bg-navy-900 sparkle-bg text-white px-5 pt-4 pb-8 rounded-b-[32px] text-center">
+              <h2 class="font-extrabold text-base mb-3">أهل صديقك واكسب نقاط</h2>
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-4xl text-gold-400 mb-2">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <p class="text-xs text-slate-200 max-w-xs mx-auto leading-relaxed">
+                شارك كود الإحالة الخاص بك مع أصدقائك واكسب <span class="text-gold-400 font-extrabold">200 نقطة (50 ج.م)</span> فور إتمام صديقك لأول عملية شراء من التطبيق!
+              </p>
+            </div>
+
+            <div class="p-4 -mt-4">
+              <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-100 text-center space-y-4">
+                <span class="text-xs font-bold text-slate-400 block">كود الإحالة الخاص بك</span>
+                <div class="flex items-center justify-between bg-slate-50 border-2 border-dashed border-navy-800/30 rounded-2xl px-4 py-3">
+                  <span id="user-referral-code" class="font-black text-xl tracking-widest text-navy-900">WASLA123</span>
+                  <button onclick="copyReferralCode()" class="bg-navy-900 text-gold-400 hover:bg-navy-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>نسخ</span>
+                  </button>
+                </div>
+
+                <!-- QR Code SVG -->
+                <div class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl border border-slate-200 shadow-inner flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" class="w-full h-full fill-navy-900">
+                    <rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="#0B192C" stroke-width="5"/>
+                    <rect x="17" y="17" width="11" height="11" />
+                    <rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="#0B192C" stroke-width="5"/>
+                    <rect x="72" y="17" width="11" height="11" />
+                    <rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="#0B192C" stroke-width="5"/>
+                    <rect x="17" y="72" width="11" height="11" />
+                    <rect x="44" y="12" width="6" height="14" />
+                    <rect x="44" y="34" width="14" height="6" />
+                    <rect x="12" y="44" width="16" height="6" />
+                    <rect x="36" y="48" width="12" height="12" fill="#F3C623" />
+                    <rect x="56" y="46" width="10" height="18" />
+                    <rect x="74" y="44" width="14" height="8" />
+                    <rect x="45" y="68" width="8" height="20" />
+                    <rect x="62" y="72" width="16" height="6" />
+                    <rect x="82" y="64" width="8" height="24" />
+                  </svg>
+                </div>
+
+                <button onclick="copyReferralCode()" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-sm py-3 rounded-2xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
+                  <i class="fa-solid fa-share-nodes"></i>
+                  <span>مشاركة الكود مع الأصدقاء</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- شاشة حسابي (PROFILE) -->
+          <div id="screen-profile" class="app-screen hidden">
+            <div class="bg-navy-900 text-white px-5 py-4 rounded-b-3xl">
+              <h2 class="font-extrabold text-base text-center mb-4">حسابي</h2>
+              <div class="bg-white text-navy-900 rounded-2xl p-3.5 flex items-center gap-3.5 shadow-md">
+                <div class="w-14 h-14 rounded-full bg-navy-900 text-gold-500 flex items-center justify-center text-2xl font-black shrink-0">
+                  <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="flex-1">
+                  <h3 id="profile-name" class="font-black text-base">أحمد محمد</h3>
+                  <p id="profile-email" class="text-xs text-slate-500">ahmed@email.com</p>
+                  <span class="inline-block mt-1 text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">حساب نشط ومفعل</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-2.5">
+              <button onclick="navigateCustomer('rewards')" class="w-full bg-white p-3.5 rounded-2xl flex items-center justify-between shadow-sm hover:bg-slate-50 transition cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-100 text-gold-600 flex items-center justify-center"><i class="fa-solid fa-coins"></i></div>
+                  <span class="font-bold text-sm text-navy-900">نقاطي ومكافآتي</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="profile-points-text" class="text-xs font-extrabold text-gold-600">1,250 نقطة</span>
+                  <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+                </div>
+              </button>
+
+              <button onclick="openUploadInvoiceModal()" class="w-full bg-white p-3.5 rounded-2xl flex items-center justify-between shadow-sm hover:bg-slate-50 transition cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></div>
+                  <span class="font-bold text-sm text-navy-900">رفع صورة فاتورة شراء</span>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+              </button>
+
+              <button onclick="openCreateStoreModal('customer')" class="w-full bg-white p-3.5 rounded-2xl flex items-center justify-between shadow-sm hover:bg-slate-50 transition cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center"><i class="fa-solid fa-store"></i></div>
+                  <span class="font-bold text-sm text-navy-900">تقديم طلب إنشاء معرض جديد</span>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+              </button>
+
+              <button onclick="navigateCustomer('refer')" class="w-full bg-white p-3.5 rounded-2xl flex items-center justify-between shadow-sm hover:bg-slate-50 transition cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-user-plus"></i></div>
+                  <span class="font-bold text-sm text-navy-900">دعوة صديق (كود الإحالة)</span>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+              </button>
+
+              <button onclick="showNotificationsModal()" class="w-full bg-white p-3.5 rounded-2xl flex items-center justify-between shadow-sm hover:bg-slate-50 transition cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bell"></i></div>
+                  <span class="font-bold text-sm text-navy-900">الإشعارات والتنبيهات</span>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+              </button>
+
+              <button onclick="logoutApp()" class="w-full bg-white p-3.5 rounded-2xl flex items-center justify-between shadow-sm hover:bg-red-50 transition text-red-600 mt-4 cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket"></i></div>
+                  <span class="font-bold text-sm">تسجيل الخروج / تبديل الحساب</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط التنقل السفلي للتطبيق -->
+        <nav class="bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around shrink-0 z-20 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+          <button onclick="navigateCustomer('home')" id="nav-home" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-navy-900 font-extrabold cursor-pointer">
+            <i class="fa-solid fa-house text-base text-gold-500"></i>
+            <span class="text-[11px]">الرئيسية</span>
+          </button>
+          <button onclick="navigateCustomer('stores')" id="nav-stores" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-semibold cursor-pointer">
+            <i class="fa-solid fa-store text-base"></i>
+            <span class="text-[11px]">المعارض</span>
+          </button>
+          <button onclick="navigateCustomer('rewards')" id="nav-rewards" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-semibold cursor-pointer">
+            <i class="fa-solid fa-award text-base"></i>
+            <span class="text-[11px]">مكافآتي</span>
+          </button>
+          <button onclick="navigateCustomer('refer')" id="nav-refer" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-semibold cursor-pointer">
+            <i class="fa-solid fa-gift text-base"></i>
+            <span class="text-[11px]">أهل صديقك</span>
+          </button>
+          <button onclick="navigateCustomer('profile')" id="nav-profile" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 font-semibold cursor-pointer">
+            <i class="fa-solid fa-user text-base"></i>
+            <span class="text-[11px]">حسابي</span>
+          </button>
+        </nav>
+
+        <!-- نافذة منبثقة داخل الهاتف: كود الخصم و QR Code -->
+        <div id="modal-discount-qr" class="hidden absolute inset-0 bg-navy-950/75 backdrop-blur-xs z-40 flex items-center justify-center p-5">
+          <div class="bg-white rounded-3xl w-full p-5 text-center space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">كوبون إحالة نشط</span>
+              <button onclick="closeDiscountModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div>
+              <h3 class="font-black text-lg text-navy-900">أظهر الكود للكاشير في المعرض</h3>
+              <p id="qr-modal-store-name" class="text-xs text-slate-500 mt-0.5">معرض Sports House</p>
+            </div>
+
+            <div class="w-40 h-40 mx-auto bg-slate-50 p-3 rounded-2xl border-2 border-gold-500 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full fill-navy-900">
+                <rect x="8" y="8" width="26" height="26" rx="4" fill="none" stroke="#0B192C" stroke-width="5"/>
+                <rect x="15" y="15" width="12" height="12" />
+                <rect x="66" y="8" width="26" height="26" rx="4" fill="none" stroke="#0B192C" stroke-width="5"/>
+                <rect x="73" y="15" width="12" height="12" />
+                <rect x="8" y="66" width="26" height="26" rx="4" fill="none" stroke="#0B192C" stroke-width="5"/>
+                <rect x="15" y="73" width="12" height="12" />
+                <rect x="42" y="10" width="8" height="18" />
+                <rect x="42" y="36" width="16" height="8" />
+                <rect x="10" y="44" width="18" height="8" />
+                <rect x="38" y="48" width="16" height="16" fill="#F3C623" />
+                <rect x="62" y="44" width="10" height="20" />
+                <rect x="78" y="44" width="14" height="8" />
+                <rect x="44" y="70" width="8" height="22" />
+                <rect x="60" y="74" width="18" height="8" />
+                <rect x="82" y="66" width="10" height="24" />
+              </svg>
+            </div>
+
+            <div class="bg-navy-900 text-gold-400 py-2.5 px-4 rounded-2xl flex items-center justify-between">
+              <span id="generated-promo-code" class="font-black text-lg tracking-wider">LAQ-8492</span>
+              <button onclick="copyGeneratedCode()" class="bg-gold-500 text-navy-900 text-xs font-extrabold px-3 py-1 rounded-xl cursor-pointer">نسخ الكود</button>
+            </div>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              بعد إتمام الشراء في المعرض، لا تنسَ تصوير الفاتورة ورفعها للحصول على <strong id="qr-modal-points" class="text-navy-900">+72 نقطة</strong> كاش باك!
+            </p>
+
+            <button onclick="closeDiscountModal(); openUploadInvoiceModal();" class="w-full bg-navy-900 text-white font-bold text-xs py-3 rounded-xl cursor-pointer">
+              ارفع صورة الفاتورة الآن
+            </button>
+          </div>
+        </div>
+
+        <!-- نافذة منبثقة داخل الهاتف: رفع صورة الفاتورة -->
+        <div id="modal-upload-invoice" class="hidden absolute inset-0 bg-navy-950/75 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl w-full p-5 space-y-3.5 shadow-2xl max-h-[90%] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 class="font-black text-base text-navy-900">رفع صورة فاتورة الشراء</h3>
+              <button onclick="closeUploadInvoiceModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onsubmit="submitCustomerInvoice(event)" class="space-y-3 text-right">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">اختر المعرض</label>
+                <select id="inv-store-select" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900 focus:outline-none focus:border-gold-500"></select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-bold text-navy-900 mb-1">رقم الفاتورة (لمنع التكرار)</label>
+                  <input type="text" id="inv-number-input" required placeholder="مثال: INV-5091" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900 focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy-900 mb-1">إجمالي الفاتورة (ج.م)</label>
+                  <input type="number" id="inv-amount-input" required min="10" placeholder="720" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900 focus:outline-none focus:border-gold-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">تصنيف المشتريات</label>
+                <select id="inv-category-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900">
+                  <option value="ملابس وأحذية">ملابس وأحذية (كاش باك 2.5%)</option>
+                  <option value="أجهزة كهربائية">أجهزة كهربائية وإلكترونيات (كاش باك 1.5%)</option>
+                </select>
+              </div>
+
+              <div class="border-2 border-dashed border-gold-500/60 bg-amber-50/40 rounded-2xl p-3 text-center">
+                <i class="fa-solid fa-camera text-2xl text-gold-600 mb-1"></i>
+                <p class="text-xs font-bold text-navy-900">صورة الفاتورة الضريبية / الإيصال</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">تم إرفاق صورة إيصال تجريبية تلقائياً للمعاينة</p>
+              </div>
+
+              <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm py-3 rounded-xl shadow transition cursor-pointer">
+                إرسال الفاتورة للمراجعة
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- بطاقة إرشادية جانبية على الشاشات الكبيرة -->
+    <div class="hidden lg:flex flex-col max-w-md space-y-4">
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center text-2xl">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h2 class="font-black text-lg text-navy-900">دليل تجربة المنصة التفاعلية</h2>
+            <p class="text-xs text-slate-500">محمي بكلمة سر للوحات التاجر والإدارة</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-2xl">
+            <span class="w-6 h-6 rounded-full bg-gold-500 text-navy-900 font-black flex items-center justify-center shrink-0">1</span>
+            <p><strong>حساب العميل والمعارض:</strong> يمكنك إنشاء حساب عميل جديد بكود إحالة أو تقديم طلب إنشاء معرض جديد مباشرة من التطبيق.</p>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-2xl">
+            <span class="w-6 h-6 rounded-full bg-gold-500 text-navy-900 font-black flex items-center justify-center shrink-0">2</span>
+            <p><strong>دخول آمن بكلمة سر:</strong> لوحة التاجر ولوحة الإدارة محميتان بكلمة سر لمنع أي تعديل غير مصرح به.</p>
+          </div>
+          <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-2xl">
+            <span class="w-6 h-6 rounded-full bg-gold-500 text-navy-900 font-black flex items-center justify-center shrink-0">3</span>
+            <p><strong>تحكم شامل للأدمن:</strong> اعتماد المعارض الجديدة، تعديل كلمات سر المعارض أو الأدمن، إدارة المنتجات والفواتير، وضبط النسب المالية.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-navy-900 text-white rounded-3xl p-5 shadow-lg space-y-2.5">
+        <h3 class="font-extrabold text-sm text-gold-400 flex items-center gap-2">
+          <i class="fa-solid fa-calculator"></i>
+          <span>معادلات العمولات والنقاط المطبقة</span>
+        </h3>
+        <div class="grid grid-cols-2 gap-2.5 text-xs pt-1">
+          <div class="bg-navy-800 p-3 rounded-2xl">
+            <span class="text-slate-400 block text-[11px]">عمولة المنصة من المعرض</span>
+            <span class="font-black text-lg text-gold-400"><span id="side-comm-rate">7</span>%</span>
+          </div>
+          <div class="bg-navy-800 p-3 rounded-2xl">
+            <span class="text-slate-400 block text-[11px]">قيمة النقاط</span>
+            <span class="font-black text-lg text-white"><span id="side-pts-rate">4</span> نقاط = 1 ج.م</span>
+          </div>
+          <div class="bg-navy-800 p-3 rounded-2xl">
+            <span class="text-slate-400 block text-[11px]">كاش باك الملابس/الأحذية</span>
+            <span class="font-black text-base text-emerald-400"><span id="side-fashion-rate">2.5</span>%</span>
+          </div>
+          <div class="bg-navy-800 p-3 rounded-2xl">
+            <span class="text-slate-400 block text-[11px]">كاش باك الأجهزة</span>
+            <span class="font-black text-base text-blue-400"><span id="side-elec-rate">1.5</span>%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. لوحة تحكم التاجر (MERCHANT DASHBOARD) -->
+  <!-- ===================================================================== -->
+  <section id="view-merchant" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+    <div class="bg-navy-900 text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gold-500 text-navy-900 flex items-center justify-center text-2xl font-black shrink-0">
+          <i class="fa-solid fa-store"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-black">لوحة تحكم التاجر</h1>
+            <span id="merch-auth-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-2.5 py-0.5 rounded-full">جلسة محمية</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">إدارة المنتجات، الخصومات، إنشاء معرض جديد، واستقبال كود إحالة العملاء</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 bg-navy-800 p-2 rounded-2xl border border-navy-700">
+          <label class="text-xs text-slate-300 pr-2 font-bold">المعرض الحالي:</label>
+          <select id="merchant-store-selector" onchange="onMerchantStoreChange()" class="bg-navy-950 text-gold-400 font-extrabold text-sm px-3 py-2 rounded-xl border border-navy-700 focus:outline-none"></select>
+        </div>
+        <button onclick="openCreateStoreModal('merchant')" class="bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          + معرض جديد
+        </button>
+        <button onclick="lockRoleSession('merchant')" class="bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          <i class="fa-solid fa-lock ml-1"></i> قفل اللوحة
+        </button>
+      </div>
+    </div>
+
+    <!-- بطاقات الإحصائيات السريعة للتاجر -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">مبيعات المعرض عبر لقطها</span>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></div>
+        </div>
+        <div class="text-2xl font-black text-navy-900 mt-2"><span id="merch-stat-sales">0</span> ج.م</div>
+        <p class="text-[11px] text-emerald-600 font-semibold mt-1">مبيعات مؤهلة ومعتمدة</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">عمولة المنصة المستحقة (<span class="comm-rate-label">7</span>%)</span>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center"><i class="fa-solid fa-percent"></i></div>
+        </div>
+        <div class="text-2xl font-black text-navy-900 mt-2"><span id="merch-stat-commission">0</span> ج.م</div>
+        <p class="text-[11px] text-slate-500 mt-1">تُخصم من صافي المبيعات المؤهلة</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">العملاء المحالون من التطبيق</span>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+        </div>
+        <div class="text-2xl font-black text-navy-900 mt-2"><span id="merch-stat-customers">0</span> عميل</div>
+        <p class="text-[11px] text-blue-600 font-semibold mt-1">زيارات وعمليات شراء مسجلة</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">المنتجات المعروضة</span>
+          <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-box-open"></i></div>
+        </div>
+        <div class="text-2xl font-black text-navy-900 mt-2"><span id="merch-stat-products">0</span> منتج</div>
+        <p class="text-[11px] text-slate-500 mt-1">نشطة ومتاحة للعملاء</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- استقبال عميل وتسجيل عملية بيع -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-500 flex items-center justify-center">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <h2 class="font-black text-base text-navy-900">استقبال عميل وتسجيل بيع</h2>
+            <p class="text-[11px] text-slate-500">أدخل كود الخصم/الإحالة القادم من تطبيق العميل</p>
+          </div>
+        </div>
+
+        <form onsubmit="merchantRecordSale(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">كود الخصم أو الإحالة (مثال: LAQ-8492)</label>
+            <input type="text" id="merch-sale-code" required placeholder="LAQ-XXXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy-900 uppercase focus:outline-none focus:border-gold-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">رقم الفاتورة</label>
+              <input type="text" id="merch-sale-inv" required placeholder="INV-9021" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-navy-900 focus:outline-none focus:border-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1">قيمة البيع بعد الخصم (ج.م)</label>
+              <input type="number" id="merch-sale-amount" required min="10" placeholder="720" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-navy-900 focus:outline-none focus:border-gold-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-sm py-3 rounded-xl shadow transition cursor-pointer">
+            <i class="fa-solid fa-check-circle ml-1"></i> تسجيل عملية البيع وربطها بالعميل
+          </button>
+        </form>
+      </div>
+
+      <!-- إضافة منتج جديد للمعرض -->
+      <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gold-500 text-navy-900 flex items-center justify-center">
+              <i class="fa-solid fa-plus"></i>
+            </div>
+            <div>
+              <h2 class="font-black text-base text-navy-900">إضافة منتج جديد للمعرض</h2>
+              <p class="text-[11px] text-slate-500">سيظهر المنتج فوراً في تطبيق العميل مع حساب الكاش باك تلقائياً</p>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="merchantAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">اسم المنتج</label>
+            <input type="text" id="new-prod-name" required placeholder="مثال: جاكيت شتوي مبطن" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">التصنيف</label>
+            <select id="new-prod-cat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="ملابس">ملابس</option>
+              <option value="أحذية">أحذية</option>
+              <option value="أجهزة">أجهزة</option>
+              <option value="أثاث">أثاث</option>
+              <option value="شنط">شنط</option>
+              <option value="إكسسوارات">إكسسوارات</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">السعر الأصلي (ج.م)</label>
+            <input type="number" id="new-prod-old-price" required min="20" placeholder="1500" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">السعر بعد الخصم (ج.م)</label>
+            <input type="number" id="new-prod-price" required min="10" placeholder="990" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">الكمية المتاحة</label>
+            <input type="number" id="new-prod-stock" required min="1" value="15" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-xs py-2.5 rounded-xl shadow transition cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-up ml-1"></i> نشر المنتج في التطبيق
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- جدول منتجات المعرض -->
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+      <h3 class="font-black text-base text-navy-900 mb-4">إدارة منتجات المعرض الحالية</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+              <th class="py-3 px-4 rounded-tr-xl">المنتج</th>
+              <th class="py-3 px-4">التصنيف</th>
+              <th class="py-3 px-4">السعر قبل / بعد</th>
+              <th class="py-3 px-4">نسبة الخصم</th>
+              <th class="py-3 px-4">الكمية</th>
+              <th class="py-3 px-4 rounded-tl-xl">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="merchant-products-tbody" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- جدول مبيعات وعمولات المعرض -->
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+      <h3 class="font-black text-base text-navy-900 mb-4">تقرير المبيعات المؤهلة وعمولات المنصة (<span class="comm-rate-label">7</span>%)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+              <th class="py-3 px-4">رقم الفاتورة</th>
+              <th class="py-3 px-4">العميل</th>
+              <th class="py-3 px-4">قيمة الفاتورة</th>
+              <th class="py-3 px-4">عمولة المنصة (<span class="comm-rate-label">7</span>%)</th>
+              <th class="py-3 px-4">صافي المعرض</th>
+              <th class="py-3 px-4">الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="merchant-sales-tbody" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. لوحة تحكم الإدارة (SUPER ADMIN DASHBOARD) -->
+  <!-- ===================================================================== -->
+  <section id="view-admin" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+    <div class="bg-navy-900 text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gold-500 text-navy-900 flex items-center justify-center text-2xl font-black shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black">لوحة تحكم الإدارة العليا (Super Admin)</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">تحكم كامل في المعارض، العملاء، المنتجات، الفواتير، العمولات، وكلمات السر</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openCreateStoreModal('admin')" class="bg-gold-500 hover:bg-gold-400 text-navy-900 font-black text-xs px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+          <i class="fa-solid fa-plus ml-1"></i> إضافة معرض جديد
+        </button>
+        <button onclick="lockRoleSession('admin')" class="bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          <i class="fa-solid fa-lock ml-1"></i> قفل لوحة الإدارة
+        </button>
+      </div>
+    </div>
+
+    <!-- بطاقات المؤشرات المالية للمنصة -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <span class="text-xs font-bold text-slate-500">إجمالي المبيعات المعتمدة</span>
+        <div class="text-2xl font-black text-navy-900 mt-1.5"><span id="admin-stat-gmv">0</span> ج.م</div>
+        <span class="text-[11px] text-emerald-600 font-bold">عبر جميع المعارض</span>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <span class="text-xs font-bold text-slate-500">إجمالي عمولات المنصة (<span class="comm-rate-label">7</span>%)</span>
+        <div class="text-2xl font-black text-gold-600 mt-1.5"><span id="admin-stat-comm">0</span> ج.م</div>
+        <span class="text-[11px] text-slate-500">مستحقة من المعارض</span>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+        <span class="text-xs font-bold text-slate-500">إجمالي الكاش باك للعملاء</span>
+        <div class="text-2xl font-black text-blue-600 mt-1.5"><span id="admin-stat-cb">0</span> ج.م</div>
+        <span class="text-[11px] text-slate-500">مُمول من عمولة المنصة</span>
+      </div>
+
+      <div class="bg-navy-900 text-white p-5 rounded-3xl shadow-md">
+        <span class="text-xs font-bold text-gold-400">صافي ربح المنصة</span>
+        <div class="text-2xl font-black text-white mt-1.5"><span id="admin-stat-net">0</span> ج.م</div>
+        <span class="text-[11px] text-slate-300">العمولات مطروحاً منها الكاش باك</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- جدول مراجعة واعتماد الفواتير -->
+      <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-black text-base text-navy-900">مراجعة واعتماد فواتير العملاء</h2>
+            <p class="text-xs text-slate-500">التحقق من عدم تكرار الفاتورة واعتماد الكاش باك للعميل</p>
+          </div>
+          <span id="admin-pending-count-pill" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">1 قيد المراجعة</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+                <th class="py-3 px-3">رقم الفاتورة</th>
+                <th class="py-3 px-3">العميل / المعرض</th>
+                <th class="py-3 px-3">المبلغ</th>
+                <th class="py-3 px-3">الكاش باك المستحق</th>
+                <th class="py-3 px-3">الحالة / القرار</th>
+              </tr>
+            </thead>
+            <tbody id="admin-invoices-tbody" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- إعدادات العمولات ونسب الكاش باك وكلمة سر الأدمن -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="font-black text-base text-navy-900">إعدادات النسب والأمان</h2>
+          <p class="text-xs text-slate-500">ضبط العمولات وتغيير كلمة سر لوحة الإدارة</p>
+        </div>
+
+        <form onsubmit="updateSystemRates(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">نسبة عمولة المنصة من المعارض (%)</label>
+            <input type="number" step="0.1" id="cfg-comm-rate" value="7" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-navy-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">نسبة كاش باك الملابس والأحذية (%)</label>
+            <input type="number" step="0.1" id="cfg-fashion-cb" value="2.5" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-navy-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">نسبة كاش باك الأجهزة الكهربائية (%)</label>
+            <input type="number" step="0.1" id="cfg-elec-cb" value="1.5" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-navy-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-navy-900 mb-1">عدد النقاط لكل 1 جنيه مصري</label>
+            <input type="number" step="1" id="cfg-points-per-egp" value="4" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-navy-900" />
+          </div>
+          <div class="pt-1 border-t border-slate-100">
+            <label class="block font-bold text-navy-900 mb-1">كلمة سر لوحة الإدارة (Admin Password)</label>
+            <input type="text" id="cfg-admin-password" required value="admin123" class="w-full bg-amber-50/60 border border-gold-500/40 rounded-xl px-3 py-2 font-black text-navy-900" />
+          </div>
+          <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold py-3 rounded-xl shadow transition cursor-pointer">
+            حفظ وتطبيق الإعدادات
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- إدارة المعارض وكلمات سر التجار والعملاء -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-black text-base text-navy-900">إدارة المعارض والموافقات وكلمات السر</h3>
+          <button onclick="openCreateStoreModal('admin')" class="text-xs bg-navy-900 text-gold-400 px-3 py-1 rounded-xl font-bold cursor-pointer">+ معرض</button>
+        </div>
+        <div id="admin-stores-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+        <h3 class="font-black text-base text-navy-900 mb-3">إدارة حسابات العملاء والنقاط</h3>
+        <div id="admin-customers-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- إدارة جميع منتجات المنصة من لوحة الأدمن -->
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+      <h3 class="font-black text-base text-navy-900 mb-4">إدارة جميع منتجات المنصة (الأدمن)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+              <th class="py-3 px-4">المنتج</th>
+              <th class="py-3 px-4">المعرض</th>
+              <th class="py-3 px-4">التصنيف</th>
+              <th class="py-3 px-4">السعر الحالي</th>
+              <th class="py-3 px-4">الكمية</th>
+              <th class="py-3 px-4">تحكم الأدمن</th>
+            </tr>
+          </thead>
+          <tbody id="admin-products-tbody" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- المنطق البرمجي المتكامل (JavaScript State & Interactivity) -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'laqtaha_platform_state_v2';
+
+    // البيانات الأولية للمنصة
+    const INITIAL_STATE = {
+      auth: {
+        adminPassword: 'admin123',
+        adminUnlocked: false,
+        merchantUnlockedStoreId: null
+      },
+      config: {
+        commissionRate: 7,
+        fashionCashback: 2.5,
+        electronicsCashback: 1.5,
+        pointsPerEgp: 4
+      },
+      currentUserId: 'u1',
+      customers: [
+        { id: 'u1', name: 'أحمد محمد', email: 'ahmed@email.com', points: 1250, referralCode: 'WASLA123', active: true, wishlist: ['p1'] },
+        { id: 'u2', name: 'سارة محمود', email: 'sara@email.com', points: 640, referralCode: 'SARA200', active: true, wishlist: [] },
+        { id: 'u3', name: 'كريم عادل', email: 'kareem@email.com', points: 320, referralCode: 'KAREEM50', active: true, wishlist: [] }
+      ],
+      stores: [
+        { id: 's1', name: 'Sports House', category: 'ملابس وأحذية', rating: 4.8, location: 'مول العرب - القاهرة', password: 'store123', active: true, approved: true, icon: 'fa-person-running' },
+        { id: 's2', name: 'Tech World', category: 'أجهزة إلكترونية', rating: 4.7, location: 'سيتي ستارز - مدينة نصر', password: 'store123', active: true, approved: true, icon: 'fa-microchip' },
+        { id: 's3', name: 'Home Style', category: 'أثاث منزلي', rating: 4.6, location: 'كايرو فيستيفال - التجمع', password: 'store123', active: true, approved: true, icon: 'fa-couch' },
+        { id: 's4', name: 'Elite Fashion', category: 'ملابس وشنط', rating: 4.5, location: 'المعادي - القاهرة', password: 'store123', active: true, approved: false, icon: 'fa-bag-shopping' }
+      ],
+      products: [
+        {
+          id: 'p1',
+          name: 'كوتشي رياضي مريح',
+          category: 'أحذية',
+          storeId: 's1',
+          oldPrice: 1200,
+          price: 720,
+          stock: 18,
+          image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80',
+          comparisons: [
+            { store: 'Active Zone', price: 780 },
+            { store: 'Runners Hub', price: 810 }
+          ]
+        },
+        {
+          id: 'p2',
+          name: 'شنطة يد جلد أنيقة',
+          category: 'شنط',
+          storeId: 's1',
+          oldPrice: 1000,
+          price: 650,
+          stock: 12,
+          image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=80',
+          comparisons: [
+            { store: 'Chic Bag', price: 710 },
+            { store: 'Moda Store', price: 740 }
+          ]
+        },
+        {
+          id: 'p3',
+          name: 'سماعات رأس لاسلكية',
+          category: 'أجهزة',
+          storeId: 's2',
+          oldPrice: 1800,
+          price: 1499,
+          stock: 9,
+          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80',
+          comparisons: [
+            { store: 'Mega Tech', price: 1580 },
+            { store: 'Smart Electro', price: 1620 }
+          ]
+        },
+        {
+          id: 'p4',
+          name: 'ساعة ذكية رياضية',
+          category: 'إكسسوارات',
+          storeId: 's2',
+          oldPrice: 3200,
+          price: 2199,
+          stock: 14,
+          image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80',
+          comparisons: [
+            { store: 'Gadget Pro', price: 2350 },
+            { store: 'Tech Spot', price: 2400 }
+          ]
+        },
+        {
+          id: 'p5',
+          name: 'تيشيرت قطن رياضي',
+          category: 'ملابس',
+          storeId: 's1',
+          oldPrice: 600,
+          price: 390,
+          stock: 30,
+          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=80',
+          comparisons: [{ store: 'Cotton Club', price: 430 }]
+        },
+        {
+          id: 'p6',
+          name: 'كرسي استرخاء مودرن',
+          category: 'أثاث',
+          storeId: 's3',
+          oldPrice: 4500,
+          price: 3400,
+          stock: 5,
+          image: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=500&q=80',
+          comparisons: [{ store: 'Art Living', price: 3750 }]
+        }
+      ],
+      invoices: [
+        {
+          id: 'inv1',
+          invoiceNumber: 'INV-4410',
+          customerId: 'u1',
+          customerName: 'أحمد محمد',
+          storeId: 's1',
+          storeName: 'Sports House',
+          category: 'ملابس وأحذية',
+          amount: 1200,
+          status: 'approved',
+          date: 'منذ يومين'
+        },
+        {
+          id: 'inv2',
+          invoiceNumber: 'INV-4489',
+          customerId: 'u1',
+          customerName: 'أحمد محمد',
+          storeId: 's2',
+          storeName: 'Tech World',
+          category: 'أجهزة كهربائية',
+          amount: 2199,
+          status: 'pending',
+          date: 'منذ ساعة'
+        }
+      ],
+      bonusHistory: [
+        { id: 'b1', customerId: 'u1', title: 'إحالة صديق (سارة محمود)', points: 200, date: 'منذ 3 أيام', icon: 'fa-user-group' }
+      ]
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(INITIAL_STATE));
+        return Object.assign(JSON.parse(JSON.stringify(INITIAL_STATE)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(INITIAL_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    let appState = loadSavedState();
+    let selectedCategory = 'الكل';
+    let sortAsc = true;
+    let currentDetailProductId = 'p1';
+    let pendingAuthRole = null;
+    let createStoreSource = 'customer';
+
+    function getCurrentUser() {
+      return appState.customers.find(c => c.id === appState.currentUserId) || appState.customers[0];
+    }
+
+    // الحسابات المالية والنقاط
+    function getCashbackPercent(category) {
+      const cat = (category || '').toLowerCase();
+      if (cat.includes('أجهزة') || cat.includes('إلكترون')) {
+        return appState.config.electronicsCashback;
+      }
+      return appState.config.fashionCashback;
+    }
+
+    function calculateProductPoints(price, category) {
+      const cbPercent = getCashbackPercent(category);
+      const cbEgp = price * (cbPercent / 100);
+      const points = Math.round(cbEgp * appState.config.pointsPerEgp);
+      return { points, cbEgp: cbEgp.toFixed(1), cbPercent };
+    }
+
+    function getDiscountPercent(oldPrice, price) {
+      if (!oldPrice || oldPrice <= price) return 0;
+      return Math.round(((oldPrice - price) / oldPrice) * 100);
+    }
+
+    function getStoreById(storeId) {
+      return appState.stores.find(s => s.id === storeId) || { name: 'معرض معتمد', rating: 4.7, location: 'القاهرة' };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600 text-white' : (type === 'info' ? 'bg-navy-900 text-gold-400 border border-gold-500/40' : 'bg-emerald-600 text-white');
+      const icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'info' ? 'fa-bell' : 'fa-circle-check');
+      toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-bold pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // نظام الحماية بكلمة سر للوحة التاجر ولوحة الإدارة
+    function updateLockIcons() {
+      const merchIcon = document.getElementById('merchant-lock-icon');
+      const adminIcon = document.getElementById('admin-lock-icon');
+      if (merchIcon) {
+        merchIcon.className = appState.auth.merchantUnlockedStoreId
+          ? 'fa-solid fa-lock-open text-[10px] text-emerald-400'
+          : 'fa-solid fa-lock text-[10px] text-gold-400';
+      }
+      if (adminIcon) {
+        adminIcon.className = appState.auth.adminUnlocked
+          ? 'fa-solid fa-lock-open text-[10px] text-emerald-400'
+          : 'fa-solid fa-lock text-[10px] text-gold-400';
+      }
+    }
+
+    function openAuthGate(role, preselectStoreId = null) {
+      pendingAuthRole = role;
+      const modal = document.getElementById('modal-auth-gate');
+      const title = document.getElementById('auth-gate-title');
+      const subtitle = document.getElementById('auth-gate-subtitle');
+      const storeWrap = document.getElementById('auth-store-select-wrap');
+      const storeSelect = document.getElementById('auth-store-select');
+      const hint = document.getElementById('auth-demo-hint');
+      const passInput = document.getElementById('auth-password-input');
+
+      passInput.value = '';
+
+      if (role === 'admin') {
+        title.textContent = 'دخول لوحة الإدارة (Super Admin)';
+        subtitle.textContent = 'هذه اللوحة محمية بكلمة سر لضمان أمان النظام';
+        storeWrap.classList.add('hidden');
+        hint.innerHTML = `كلمة السر الافتراضية للأدمن: <span class="font-black underline">${appState.auth.adminPassword}</span>`;
+      } else {
+        title.textContent = 'دخول لوحة تحكم التاجر';
+        subtitle.textContent = 'اختر المعرض وأدخل كلمة السر الخاصة به';
+        storeWrap.classList.remove('hidden');
+        storeSelect.innerHTML = appState.stores.map(s => `<option value="${s.id}">${s.name} ${s.approved ? '' : '(بانتظار الاعتماد)'}</option>`).join('');
+        if (preselectStoreId) storeSelect.value = preselectStoreId;
+        prefillStorePasswordHint();
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => passInput.focus(), 100);
+    }
+
+    function prefillStorePasswordHint() {
+      const storeSelect = document.getElementById('auth-store-select');
+      const store = appState.stores.find(s => s.id === storeSelect.value);
+      const hint = document.getElementById('auth-demo-hint');
+      if (store) {
+        hint.innerHTML = `كلمة سر المعرض (${store.name}): <span class="font-black underline">${store.password}</span>`;
+      }
+    }
+
+    function closeAuthGate() {
+      document.getElementById('modal-auth-gate').classList.add('hidden');
+      pendingAuthRole = null;
+    }
+
+    function toggleAuthPasswordVisibility() {
+      const input = document.getElementById('auth-password-input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function submitAuthGate(e) {
+      e.preventDefault();
+      const enteredPass = document.getElementById('auth-password-input').value;
+
+      if (pendingAuthRole === 'admin') {
+        if (enteredPass === appState.auth.adminPassword) {
+          appState.auth.adminUnlocked = true;
+          saveState();
+          closeAuthGate();
+          showToast('تم فتح لوحة الإدارة بنجاح');
+          activateRoleView('admin');
+        } else {
+          showToast('كلمة سر الأدمن غير صحيحة!', 'error');
+        }
+      } else if (pendingAuthRole === 'merchant') {
+        const selectedStoreId = document.getElementById('auth-store-select').value;
+        const store = appState.stores.find(s => s.id === selectedStoreId);
+        if (store && enteredPass === store.password) {
+          appState.auth.merchantUnlockedStoreId = store.id;
+          const merchSel = document.getElementById('merchant-store-selector');
+          merchSel.value = store.id;
+          saveState();
+          closeAuthGate();
+          showToast(`تم تسجيل الدخول إلى معرض ${store.name}`);
+          activateRoleView('merchant');
+        } else {
+          showToast('كلمة سر المعرض غير صحيحة!', 'error');
+        }
+      }
+    }
+
+    function lockRoleSession(role) {
+      if (role === 'admin') {
+        appState.auth.adminUnlocked = false;
+        saveState();
+        showToast('تم قفل لوحة الإدارة بنجاح', 'info');
+        switchRole('customer');
+      } else if (role === 'merchant') {
+        appState.auth.merchantUnlockedStoreId = null;
+        saveState();
+        showToast('تم قفل لوحة التاجر بنجاح', 'info');
+        switchRole('customer');
+      }
+    }
+
+    // التبديل بين الأدوار الثلاثة
+    function switchRole(role) {
+      if (role === 'admin' && !appState.auth.adminUnlocked) {
+        openAuthGate('admin');
+        return;
+      }
+      if (role === 'merchant' && !appState.auth.merchantUnlockedStoreId) {
+        openAuthGate('merchant');
+        return;
+      }
+      activateRoleView(role);
+    }
+
+    function activateRoleView(role) {
+      document.getElementById('view-customer').classList.add('hidden');
+      document.getElementById('view-merchant').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.remove('bg-gold-500', 'text-navy-900', 'shadow');
+        btn.classList.add('text-slate-300');
+      });
+
+      const activeBtn = document.getElementById(`role-btn-${role}`);
+      activeBtn.classList.add('bg-gold-500', 'text-navy-900', 'shadow');
+      activeBtn.classList.remove('text-slate-300');
+
+      document.getElementById(`view-${role}`).classList.remove('hidden');
+      updateLockIcons();
+
+      if (role === 'customer') renderAllCustomerViews();
+      if (role === 'merchant') renderMerchantDashboard();
+      if (role === 'admin') renderAdminDashboard();
+    }
+
+    // إنشاء حساب عميل جديد وتسجيل الدخول
+    function switchCustomerAuthTab(tab) {
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const loginPanel = document.getElementById('customer-login-panel');
+      const signupPanel = document.getElementById('customer-signup-panel');
+
+      if (tab === 'login') {
+        loginTab.className = 'py-1.5 rounded-lg bg-gold-500 text-navy-900 cursor-pointer';
+        signupTab.className = 'py-1.5 rounded-lg text-slate-300 cursor-pointer';
+        loginPanel.classList.remove('hidden');
+        signupPanel.classList.add('hidden');
+      } else {
+        signupTab.className = 'py-1.5 rounded-lg bg-gold-500 text-navy-900 cursor-pointer';
+        loginTab.className = 'py-1.5 rounded-lg text-slate-300 cursor-pointer';
+        signupPanel.classList.remove('hidden');
+        loginPanel.classList.add('hidden');
+      }
+    }
+
+    function renderCustomerSelectOptions() {
+      const select = document.getElementById('customer-login-select');
+      if (!select) return;
+      select.innerHTML = appState.customers.map(c => `<option value="${c.id}">${c.name} (${c.points} نقطة)</option>`).join('');
+      select.value = appState.currentUserId;
+    }
+
+    function registerNewCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const contact = document.getElementById('signup-contact').value.trim();
+      const refCode = document.getElementById('signup-ref').value.trim().toUpperCase();
+
+      const newId = 'u_' + Date.now();
+      const welcomePoints = refCode ? 100 : 50;
+      const newCustomer = {
+        id: newId,
+        name,
+        email: contact,
+        points: welcomePoints,
+        referralCode: name.split(' ')[0].toUpperCase() + Math.floor(100 + Math.random() * 899),
+        active: true,
+        wishlist: []
+      };
+
+      appState.customers.push(newCustomer);
+      appState.currentUserId = newId;
+
+      if (refCode) {
+        const referrer = appState.customers.find(c => c.referralCode === refCode);
+        if (referrer) {
+          referrer.points += 200;
+          appState.bonusHistory.unshift({
+            id: 'b_' + Date.now(),
+            customerId: referrer.id,
+            title: `مكافأة إحالة الصديق (${name})`,
+            points: 200,
+            date: 'الآن',
+            icon: 'fa-user-plus'
+          });
+        }
+      }
+
+      appState.bonusHistory.unshift({
+        id: 'b_w_' + Date.now(),
+        customerId: newId,
+        title: refCode ? `مكافأة ترحيبية (كود ${refCode})` : 'مكافأة ترحيبية لحساب جديد',
+        points: welcomePoints,
+        date: 'الآن',
+        icon: 'fa-gift'
+      });
+
+      e.target.reset();
+      saveState();
+      renderCustomerSelectOptions();
+      showToast(`تم إنشاء حساب ${name} وإضافة +${welcomePoints} نقطة ترحيبية!`);
+      enterApp();
+    }
+
+    // إنشاء معرض جديد
+    function openCreateStoreModal(source) {
+      createStoreSource = source;
+      const autoApproveWrap = document.getElementById('new-store-auto-approve-wrap');
+      if (source === 'admin' && appState.auth.adminUnlocked) {
+        autoApproveWrap.classList.remove('hidden');
+      } else {
+        autoApproveWrap.classList.add('hidden');
+      }
+      document.getElementById('modal-create-store').classList.remove('hidden');
+    }
+
+    function closeCreateStoreModal() {
+      document.getElementById('modal-create-store').classList.add('hidden');
+    }
+
+    function submitNewStore(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-store-name').value.trim();
+      const category = document.getElementById('new-store-cat').value;
+      const location = document.getElementById('new-store-location').value.trim();
+      const password = document.getElementById('new-store-password').value.trim() || 'store123';
+      const isAdminDirect = createStoreSource === 'admin' && appState.auth.adminUnlocked && document.getElementById('new-store-auto-approve').checked;
+
+      const newStore = {
+        id: 's_' + Date.now(),
+        name,
+        category,
+        rating: 5.0,
+        location,
+        password,
+        active: true,
+        approved: isAdminDirect,
+        icon: 'fa-store'
+      };
+
+      appState.stores.push(newStore);
+      e.target.reset();
+      saveState();
+      closeCreateStoreModal();
+
+      // تحديث قوائم المعارض
+      document.getElementById('merchant-store-selector').innerHTML = appState.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+      if (isAdminDirect) {
+        showToast(`تم إنشاء وتفعيل معرض "${name}" فوراً!`);
+        renderAdminDashboard();
+      } else {
+        showToast(`تم إرسال طلب إنشاء معرض "${name}"! يمكنك اعتماده من لوحة الإدارة.`);
+      }
+      renderAllCustomerViews();
+    }
+
+    // التنقل داخل تطبيق العميل
+    function enterApp() {
+      const sel = document.getElementById('customer-login-select');
+      if (sel && sel.value) {
+        appState.currentUserId = sel.value;
+      }
+      const user = getCurrentUser();
+      if (!user.active) {
+        showToast('تم إيقاف هذا الحساب مؤقتاً من قبل الإدارة', 'error');
+        return;
+      }
+      saveState();
+      document.getElementById('app-splash').classList.add('hidden');
+      document.getElementById('app-main-shell').classList.remove('hidden');
+      navigateCustomer('home');
+    }
+
+    function logoutApp() {
+      renderCustomerSelectOptions();
+      document.getElementById('app-main-shell').classList.add('hidden');
+      document.getElementById('app-splash').classList.remove('hidden');
+    }
+
+    function navigateCustomer(screenId) {
+      document.querySelectorAll('.app-screen').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`screen-${screenId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('text-navy-900', 'font-extrabold');
+        tab.classList.add('text-slate-400', 'font-semibold');
+        const icon = tab.querySelector('i');
+        if (icon) icon.classList.remove('text-gold-500');
+      });
+
+      const activeTab = document.getElementById(`nav-${screenId}`);
+      if (activeTab) {
+        activeTab.classList.add('text-navy-900', 'font-extrabold');
+        activeTab.classList.remove('text-slate-400', 'font-semibold');
+        const icon = activeTab.querySelector('i');
+        if (icon) icon.classList.add('text-gold-500');
+      }
+
+      document.getElementById('app-screen-container').scrollTop = 0;
+      renderAllCustomerViews();
+    }
+
+    function renderAllCustomerViews() {
+      const user = getCurrentUser();
+      const egpVal = (user.points / appState.config.pointsPerEgp).toFixed(1);
+
+      document.getElementById('home-user-name').textContent = user.name.split(' ')[0];
+      document.getElementById('profile-name').textContent = user.name;
+      document.getElementById('profile-email').textContent = user.email;
+      document.getElementById('user-referral-code').textContent = user.referralCode;
+
+      document.getElementById('home-points-pill').textContent = user.points.toLocaleString();
+      document.getElementById('rewards-total-points').textContent = user.points.toLocaleString();
+      document.getElementById('rewards-egp-value').textContent = egpVal;
+      document.getElementById('profile-points-text').textContent = `${user.points.toLocaleString()} نقطة`;
+
+      document.getElementById('info-fashion-cb').textContent = appState.config.fashionCashback + '%';
+      document.getElementById('info-elec-cb').textContent = appState.config.electronicsCashback + '%';
+      document.getElementById('side-comm-rate').textContent = appState.config.commissionRate;
+      document.getElementById('side-pts-rate').textContent = appState.config.pointsPerEgp;
+      document.getElementById('side-fashion-rate').textContent = appState.config.fashionCashback;
+      document.getElementById('side-elec-rate').textContent = appState.config.electronicsCashback;
+
+      renderHomeFeatured();
+      renderCustomerProducts();
+      renderStoresList();
+      renderRewardsHistory();
+      updateAdminPendingBadge();
+    }
+
+    function createProductCardHTML(product) {
+      const user = getCurrentUser();
+      const store = getStoreById(product.storeId);
+      const disc = getDiscountPercent(product.oldPrice, product.price);
+      const { points } = calculateProductPoints(product.price, product.category);
+      const isFav = (user.wishlist || []).includes(product.id);
+
+      return `
+        <div onclick="openProductDetail('${product.id}')" class="bg-white rounded-2xl p-2.5 shadow-sm hover:shadow-md border border-slate-100 flex flex-col justify-between cursor-pointer transition group relative">
+          <div class="relative bg-slate-50 rounded-xl h-28 flex items-center justify-center p-2 overflow-hidden">
+            <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/200x200/0B192C/F3C623?text=Laqtaha'" class="max-h-24 object-contain group-hover:scale-105 transition-transform" />
+            ${disc > 0 ? `<span class="absolute bottom-1.5 right-1.5 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">خصم ${disc}%</span>` : ''}
+            <span class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-[11px] ${isFav ? 'text-red-500' : 'text-slate-400'} shadow-xs">
+              <i class="fa-${isFav ? 'solid' : 'regular'} fa-heart"></i>
+            </span>
+          </div>
+          <div class="pt-2 space-y-1">
+            <span class="text-[10px] text-slate-400 font-bold block truncate">${store.name}</span>
+            <h4 class="font-extrabold text-xs text-navy-900 truncate">${product.name}</h4>
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-black text-sm text-red-600">${product.price} ج.م</span>
+              <span class="text-[10px] text-slate-400 line-through">${product.oldPrice}</span>
+            </div>
+            <div class="bg-amber-50 border border-gold-500/30 rounded-lg px-2 py-1 flex items-center justify-center gap-1 text-[10px] font-extrabold text-navy-900">
+              <i class="fa-solid fa-star text-gold-500"></i>
+              <span>+${points} نقطة</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeFeatured() {
+      const container = document.getElementById('home-featured-products');
+      const approvedStoreIds = appState.stores.filter(s => s.approved && s.active).map(s => s.id);
+      const visibleProducts = appState.products.filter(p => approvedStoreIds.includes(p.storeId)).slice(0, 4);
+      container.innerHTML = visibleProducts.map(createProductCardHTML).join('');
+    }
+
+    function filterProductsByCat(cat) {
+      selectedCategory = cat;
+      navigateCustomer('products');
+    }
+
+    function handleHomeSearch(e) {
+      const val = e.target.value;
+      document.getElementById('products-search-input').value = val;
+      if (val.trim().length > 0) navigateCustomer('products');
+    }
+
+    function toggleSortOrder() {
+      sortAsc = !sortAsc;
+      showToast(sortAsc ? 'تم الترتيب من الأقل سعراً للأعلى' : 'تم الترتيب من الأعلى سعراً للأقل', 'info');
+      renderCustomerProducts();
+    }
+
+    function renderCustomerProducts() {
+      const categories = ['الكل', 'ملابس', 'أحذية', 'أجهزة', 'أثاث', 'شنط', 'إكسسوارات'];
+      const pillsContainer = document.getElementById('category-filter-pills');
+      pillsContainer.innerHTML = categories.map(cat => {
+        const active = selectedCategory === cat;
+        return `<button onclick="selectedCategory='${cat}'; renderCustomerProducts();" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition cursor-pointer ${active ? 'bg-navy-900 text-gold-400 shadow' : 'bg-white text-slate-600 border border-slate-200'}">${cat}</button>`;
+      }).join('');
+
+      const query = (document.getElementById('products-search-input')?.value || '').trim().toLowerCase();
+      const approvedStoreIds = appState.stores.filter(s => s.approved && s.active).map(s => s.id);
+
+      let filtered = appState.products.filter(p => {
+        if (!approvedStoreIds.includes(p.storeId)) return false;
+        const store = getStoreById(p.storeId);
+        const matchCat = selectedCategory === 'الكل' || p.category === selectedCategory;
+        const matchQuery = !query || p.name.toLowerCase().includes(query) || store.name.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      filtered.sort((a, b) => sortAsc ? a.price - b.price : b.price - a.price);
+
+      const grid = document.getElementById('products-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-10 text-slate-400 text-xs font-bold">لا توجد منتجات مطابقة لبحثك حالياً</div>`;
+      } else {
+        grid.innerHTML = filtered.map(createProductCardHTML).join('');
+      }
+    }
+
+    function openProductDetail(productId) {
+      currentDetailProductId = productId;
+      const product = appState.products.find(p => p.id === productId);
+      if (!product) return;
+
+      const store = getStoreById(product.storeId);
+      const disc = getDiscountPercent(product.oldPrice, product.price);
+      const { points, cbEgp } = calculateProductPoints(product.price, product.category);
+
+      document.getElementById('detail-img').src = product.image;
+      document.getElementById('detail-discount-badge').textContent = `خصم ${disc}%`;
+      document.getElementById('detail-category').textContent = product.category;
+      document.getElementById('detail-stock').textContent = `متوفر (${product.stock} قطعة)`;
+      document.getElementById('detail-title').textContent = product.name;
+      document.getElementById('detail-price').textContent = `${product.price} ج.م`;
+      document.getElementById('detail-old-price').textContent = `${product.oldPrice} ج.م`;
+      document.getElementById('detail-points').textContent = `+${points} نقطة`;
+      document.getElementById('detail-cashback-egp').textContent = `(تساوي ${cbEgp} ج.م)`;
+
+      document.getElementById('detail-store-name').textContent = store.name;
+      document.getElementById('detail-store-rating').textContent = store.rating;
+      document.getElementById('detail-store-location').innerHTML = `<i class="fa-solid fa-location-dot text-red-500"></i> ${store.location}`;
+
+      const compContainer = document.getElementById('detail-price-comparison');
+      const comps = product.comparisons || [{ store: 'معرض منافس', price: Math.round(product.price * 1.12) }];
+      compContainer.innerHTML = `
+        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+          <span class="font-extrabold text-navy-900"><i class="fa-solid fa-crown text-gold-500 ml-1"></i> ${store.name} (عرض لقطها)</span>
+          <span class="font-black text-emerald-700">${product.price} ج.م</span>
+        </div>
+        ${comps.map(c => `
+          <div class="flex items-center justify-between bg-white border border-slate-100 px-3 py-2 rounded-xl text-slate-600">
+            <span>${c.store}</span>
+            <span class="font-bold">${c.price} ج.م</span>
+          </div>
+        `).join('')}
+      `;
+
+      document.getElementById('qr-modal-store-name').textContent = `معرض ${store.name} • ${product.name}`;
+      document.getElementById('qr-modal-points').textContent = `+${points} نقطة`;
+
+      navigateCustomer('product-detail');
+    }
+
+    function toggleWishlistCurrent() {
+      const user = getCurrentUser();
+      user.wishlist = user.wishlist || [];
+      const idx = user.wishlist.indexOf(currentDetailProductId);
+      if (idx > -1) {
+        user.wishlist.splice(idx, 1);
+        showToast('تمت الإزالة من المفضلة', 'info');
+      } else {
+        user.wishlist.push(currentDetailProductId);
+        showToast('تمت الإضافة إلى المفضلة ❤️');
+      }
+      saveState();
+      renderAllCustomerViews();
+    }
+
+    function openStoreFromDetail() {
+      const product = appState.products.find(p => p.id === currentDetailProductId);
+      if (product) {
+        const store = getStoreById(product.storeId);
+        document.getElementById('products-search-input').value = store.name;
+        selectedCategory = 'الكل';
+        navigateCustomer('products');
+      }
+    }
+
+    function renderStoresList() {
+      const q = (document.getElementById('stores-search-input')?.value || '').trim().toLowerCase();
+      const approvedStores = appState.stores.filter(s => s.approved && s.active && (!q || s.name.toLowerCase().includes(q) || s.category.includes(q)));
+
+      const container = document.getElementById('stores-list-container');
+      container.innerHTML = approvedStores.map(store => {
+        const count = appState.products.filter(p => p.storeId === store.id).length;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center text-2xl shrink-0">
+                <i class="fa-solid ${store.icon || 'fa-store'}"></i>
+              </div>
+              <div>
+                <h3 class="font-black text-sm text-navy-900">${store.name}</h3>
+                <p class="text-[11px] text-slate-500">${store.category} • ${count} منتجات</p>
+                <div class="flex items-center gap-1.5 text-xs mt-1">
+                  <span class="text-amber-500 font-extrabold"><i class="fa-solid fa-star"></i> ${store.rating}</span>
+                  <span class="text-slate-300">|</span>
+                  <span class="text-[10px] text-slate-500">${store.location}</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="viewStoreProducts('${store.name}')" class="bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-xs px-3.5 py-2 rounded-xl shrink-0 shadow-xs transition cursor-pointer">
+              عرض المنتجات
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewStoreProducts(storeName) {
+      document.getElementById('products-search-input').value = storeName;
+      selectedCategory = 'الكل';
+      navigateCustomer('products');
+    }
+
+    function openDiscountModal() {
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('generated-promo-code').textContent = `LAQ-${randomNum}`;
+      document.getElementById('modal-discount-qr').classList.remove('hidden');
+    }
+
+    function closeDiscountModal() {
+      document.getElementById('modal-discount-qr').classList.add('hidden');
+    }
+
+    function copyGeneratedCode() {
+      const code = document.getElementById('generated-promo-code').textContent;
+      copyTextToClipboard(code);
+      showToast(`تم نسخ كود الخصم: ${code}`);
+    }
+
+    function copyReferralCode() {
+      const code = getCurrentUser().referralCode;
+      copyTextToClipboard(code);
+      showToast(`تم نسخ كود الإحالة: ${code}`);
+    }
+
+    function copyTextToClipboard(text) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+
+    function openUploadInvoiceModal() {
+      const select = document.getElementById('inv-store-select');
+      select.innerHTML = appState.stores.filter(s => s.approved && s.active).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const prod = appState.products.find(p => p.id === currentDetailProductId);
+      if (prod) {
+        select.value = prod.storeId;
+        document.getElementById('inv-amount-input').value = prod.price;
+      }
+      document.getElementById('inv-number-input').value = 'INV-' + Math.floor(5000 + Math.random() * 4999);
+      document.getElementById('modal-upload-invoice').classList.remove('hidden');
+    }
+
+    function closeUploadInvoiceModal() {
+      document.getElementById('modal-upload-invoice').classList.add('hidden');
+    }
+
+    function submitCustomerInvoice(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const storeId = document.getElementById('inv-store-select').value;
+      const invoiceNumber = document.getElementById('inv-number-input').value.trim().toUpperCase();
+      const amount = parseFloat(document.getElementById('inv-amount-input').value);
+      const category = document.getElementById('inv-category-select').value;
+
+      const duplicate = appState.invoices.some(inv => inv.invoiceNumber === invoiceNumber);
+      if (duplicate) {
+        showToast('عذراً! رقم الفاتورة مسجل مسبقاً في النظام ولا يمكن تكراره', 'error');
+        return;
+      }
+
+      const store = getStoreById(storeId);
+      appState.invoices.unshift({
+        id: 'inv_' + Date.now(),
+        invoiceNumber,
+        customerId: user.id,
+        customerName: user.name,
+        storeId,
+        storeName: store.name,
+        category,
+        amount,
+        status: 'pending',
+        date: 'الآن'
+      });
+
+      saveState();
+      closeUploadInvoiceModal();
+      showToast('تم رفع الفاتورة بنجاح! انتقل للوحة الإدارة لاعتمادها وإضافة النقاط.');
+      navigateCustomer('rewards');
+    }
+
+    function renderRewardsHistory() {
+      const user = getCurrentUser();
+      const container = document.getElementById('rewards-history-list');
+      const userInvoices = appState.invoices.filter(i => i.customerId === user.id);
+
+      const invoiceItemsHTML = userInvoices.map(inv => {
+        const { points } = calculateProductPoints(inv.amount, inv.category);
+        let statusBadge = '';
+        let pointsColor = '';
+        if (inv.status === 'approved') {
+          statusBadge = `<span class="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">معتمدة</span>`;
+          pointsColor = 'text-emerald-600';
+        } else if (inv.status === 'pending') {
+          statusBadge = `<span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">قيد المراجعة</span>`;
+          pointsColor = 'text-amber-600';
+        } else {
+          statusBadge = `<span class="text-[10px] bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full">مرفوضة</span>`;
+          pointsColor = 'text-slate-400 line-through';
+        }
+
+        return `
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center text-base">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-extrabold text-xs text-navy-900">${inv.storeName} (${inv.invoiceNumber})</h4>
+                  ${statusBadge}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${inv.amount} ج.م • ${inv.date}</p>
+              </div>
+            </div>
+            <span class="font-black text-xs ${pointsColor}">+${points} نقطة</span>
+          </div>
+        `;
+      }).join('');
+
+      const userBonus = appState.bonusHistory.filter(b => b.customerId === user.id);
+      const bonusHTML = userBonus.map(b => `
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center text-base">
+              <i class="fa-solid ${b.icon}"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-xs text-navy-900">${b.title}</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">${b.date}</p>
+            </div>
+          </div>
+          <span class="font-black text-xs text-emerald-600">+${b.points} نقطة</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = (invoiceItemsHTML + bonusHTML) || `<p class="text-center text-xs text-slate-400 py-6">لا توجد عمليات مسجلة لهذا الحساب بعد</p>`;
+    }
+
+    function redeemPointsAction() {
+      const user = getCurrentUser();
+      if (user.points < 100) {
+        showToast('الحد الأدنى للاستبدال هو 100 نقطة', 'error');
+        return;
+      }
+      const egp = (user.points / appState.config.pointsPerEgp).toFixed(1);
+      showToast(`تم إنشاء قسيمة استبدال بقيمة ${egp} ج.م صالحة في جميع المعارض!`);
+    }
+
+    function showNotificationsModal() {
+      const user = getCurrentUser();
+      const pendingCount = appState.invoices.filter(i => i.customerId === user.id && i.status === 'pending').length;
+      showToast(`لديك ${pendingCount} فاتورة قيد المراجعة، ورصيدك الحالي ${user.points} نقطة`, 'info');
+    }
+
+    // لوحة تحكم التاجر
+    function onMerchantStoreChange() {
+      const selector = document.getElementById('merchant-store-selector');
+      const targetId = selector.value;
+      if (appState.auth.merchantUnlockedStoreId !== targetId) {
+        appState.auth.merchantUnlockedStoreId = null;
+        openAuthGate('merchant', targetId);
+        return;
+      }
+      renderMerchantDashboard();
+    }
+
+    function renderMerchantDashboard() {
+      if (!appState.auth.merchantUnlockedStoreId) {
+        openAuthGate('merchant');
+        return;
+      }
+
+      const selector = document.getElementById('merchant-store-selector');
+      selector.innerHTML = appState.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      selector.value = appState.auth.merchantUnlockedStoreId;
+
+      const activeStoreId = selector.value;
+      const activeStore = getStoreById(activeStoreId);
+      document.getElementById('merch-auth-badge').textContent = `معرض: ${activeStore.name} (محمي)`;
+
+      document.querySelectorAll('.comm-rate-label').forEach(el => el.textContent = appState.config.commissionRate);
+
+      const storeInvoices = appState.invoices.filter(i => i.storeId === activeStoreId && i.status === 'approved');
+      const totalSales = storeInvoices.reduce((sum, i) => sum + i.amount, 0);
+      const totalCommission = totalSales * (appState.config.commissionRate / 100);
+      const storeProducts = appState.products.filter(p => p.storeId === activeStoreId);
+
+      document.getElementById('merch-stat-sales').textContent = totalSales.toLocaleString();
+      document.getElementById('merch-stat-commission').textContent = totalCommission.toFixed(1);
+      document.getElementById('merch-stat-customers').textContent = storeInvoices.length;
+      document.getElementById('merch-stat-products').textContent = storeProducts.length;
+
+      const prodTbody = document.getElementById('merchant-products-tbody');
+      prodTbody.innerHTML = storeProducts.map(p => {
+        const disc = getDiscountPercent(p.oldPrice, p.price);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 flex items-center gap-2.5">
+              <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-slate-100" />
+              <span class="font-bold text-navy-900">${p.name}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${p.category}</td>
+            <td class="py-3 px-4">
+              <span class="text-slate-400 line-through ml-1">${p.oldPrice}</span>
+              <span class="text-red-600 font-black">${p.price} ج.م</span>
+            </td>
+            <td class="py-3 px-4"><span class="bg-red-50 text-red-600 px-2 py-0.5 rounded-full font-bold">${disc}%</span></td>
+            <td class="py-3 px-4">${p.stock} قطعة</td>
+            <td class="py-3 px-4 flex items-center gap-2">
+              <button onclick="merchantDiscountBoost('${p.id}')" class="bg-amber-100 text-amber-800 hover:bg-amber-200 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">خصم 10%</button>
+              <button onclick="merchantDeleteProduct('${p.id}')" class="bg-red-50 text-red-600 hover:bg-red-100 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const allStoreInvs = appState.invoices.filter(i => i.storeId === activeStoreId);
+      const salesTbody = document.getElementById('merchant-sales-tbody');
+      salesTbody.innerHTML = allStoreInvs.map(inv => {
+        const comm = (inv.amount * (appState.config.commissionRate / 100)).toFixed(1);
+        const net = (inv.amount - comm).toFixed(1);
+        const badge = inv.status === 'approved'
+          ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">معتمدة</span>'
+          : (inv.status === 'pending' ? '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">بانتظار الإدارة</span>' : '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full">مرفوضة</span>');
+        return `
+          <tr>
+            <td class="py-3 px-4 font-bold text-navy-900">${inv.invoiceNumber}</td>
+            <td class="py-3 px-4">${inv.customerName}</td>
+            <td class="py-3 px-4 font-bold">${inv.amount} ج.م</td>
+            <td class="py-3 px-4 text-gold-600 font-bold">${comm} ج.م</td>
+            <td class="py-3 px-4 text-emerald-700 font-bold">${net} ج.م</td>
+            <td class="py-3 px-4">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function merchantAddProduct(e) {
+      e.preventDefault();
+      if (!appState.auth.merchantUnlockedStoreId) return;
+      const storeId = appState.auth.merchantUnlockedStoreId;
+      const name = document.getElementById('new-prod-name').value.trim();
+      const category = document.getElementById('new-prod-cat').value;
+      const oldPrice = parseFloat(document.getElementById('new-prod-old-price').value);
+      const price = parseFloat(document.getElementById('new-prod-price').value);
+      const stock = parseInt(document.getElementById('new-prod-stock').value, 10);
+
+      const defaultImages = {
+        'ملابس': 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=500&q=80',
+        'أحذية': 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=500&q=80',
+        'أجهزة': 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=500&q=80',
+        'أثاث': 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=500&q=80',
+        'شنط': 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=500&q=80',
+        'إكسسوارات': 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=500&q=80'
+      };
+
+      appState.products.unshift({
+        id: 'p_' + Date.now(),
+        name,
+        category,
+        storeId,
+        oldPrice,
+        price,
+        stock,
+        image: defaultImages[category] || defaultImages['ملابس'],
+        comparisons: [{ store: 'معرض منافس', price: Math.round(oldPrice * 0.95) }]
+      });
+
+      e.target.reset();
+      saveState();
+      renderMerchantDashboard();
+      showToast(`تم نشر "${name}" بنجاح! سيظهر الآن في تطبيق العميل.`);
+    }
+
+    function merchantDiscountBoost(productId) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (prod) {
+        prod.price = Math.round(prod.price * 0.9);
+        saveState();
+        renderMerchantDashboard();
+        showToast(`تم تطبيق خصم إضافي 10% على ${prod.name}`);
+      }
+    }
+
+    function merchantDeleteProduct(productId) {
+      appState.products = appState.products.filter(p => p.id !== productId);
+      saveState();
+      renderMerchantDashboard();
+      showToast('تم حذف المنتج من المعرض', 'info');
+    }
+
+    function merchantRecordSale(e) {
+      e.preventDefault();
+      if (!appState.auth.merchantUnlockedStoreId) return;
+      const user = getCurrentUser();
+      const storeId = appState.auth.merchantUnlockedStoreId;
+      const store = getStoreById(storeId);
+      const code = document.getElementById('merch-sale-code').value.trim().toUpperCase();
+      const invNum = document.getElementById('merch-sale-inv').value.trim().toUpperCase();
+      const amount = parseFloat(document.getElementById('merch-sale-amount').value);
+
+      if (appState.invoices.some(i => i.invoiceNumber === invNum)) {
+        showToast('رقم الفاتورة مسجل مسبقاً!', 'error');
+        return;
+      }
+
+      appState.invoices.unshift({
+        id: 'inv_' + Date.now(),
+        invoiceNumber: invNum,
+        customerId: user.id,
+        customerName: `${user.name} (${code})`,
+        storeId,
+        storeName: store.name,
+        category: store.category,
+        amount,
+        status: 'pending',
+        date: 'الآن'
+      });
+
+      e.target.reset();
+      saveState();
+      renderMerchantDashboard();
+      updateAdminPendingBadge();
+      showToast('تم تسجيل عملية البيع وربطها بالعميل، وهي الآن بانتظار اعتماد الإدارة.');
+    }
+
+    // لوحة تحكم الإدارة
+    function updateAdminPendingBadge() {
+      const pendingCount = appState.invoices.filter(i => i.status === 'pending').length;
+      const badge = document.getElementById('admin-pending-badge');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderAdminDashboard() {
+      if (!appState.auth.adminUnlocked) {
+        openAuthGate('admin');
+        return;
+      }
+
+      updateAdminPendingBadge();
+      document.querySelectorAll('.comm-rate-label').forEach(el => el.textContent = appState.config.commissionRate);
+      document.getElementById('cfg-admin-password').value = appState.auth.adminPassword;
+
+      const approvedInvs = appState.invoices.filter(i => i.status === 'approved');
+      const totalGMV = approvedInvs.reduce((sum, i) => sum + i.amount, 0);
+      const totalCommission = totalGMV * (appState.config.commissionRate / 100);
+      const totalCashbackEgp = approvedInvs.reduce((sum, i) => {
+        const cbPct = getCashbackPercent(i.category);
+        return sum + (i.amount * (cbPct / 100));
+      }, 0);
+      const netProfit = totalCommission - totalCashbackEgp;
+
+      document.getElementById('admin-stat-gmv').textContent = totalGMV.toLocaleString();
+      document.getElementById('admin-stat-comm').textContent = totalCommission.toFixed(1);
+      document.getElementById('admin-stat-cb').textContent = totalCashbackEgp.toFixed(1);
+      document.getElementById('admin-stat-net').textContent = netProfit.toFixed(1);
+
+      const pendingCount = appState.invoices.filter(i => i.status === 'pending').length;
+      document.getElementById('admin-pending-count-pill').textContent = `${pendingCount} قيد المراجعة`;
+
+      const invTbody = document.getElementById('admin-invoices-tbody');
+      invTbody.innerHTML = appState.invoices.map(inv => {
+        const { points, cbEgp } = calculateProductPoints(inv.amount, inv.category);
+        let actionsHTML = '';
+        if (inv.status === 'pending') {
+          actionsHTML = `
+            <div class="flex items-center gap-1.5">
+              <button onclick="adminApproveInvoice('${inv.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">اعتماد + نقاط</button>
+              <button onclick="adminRejectInvoice('${inv.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">رفض</button>
+            </div>
+          `;
+        } else if (inv.status === 'approved') {
+          actionsHTML = `<span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-[11px]">معتمدة ومضافة</span>`;
+        } else {
+          actionsHTML = `<span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px]">مرفوضة</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-black text-navy-900">${inv.invoiceNumber}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-navy-900">${inv.customerName}</div>
+              <div class="text-[11px] text-slate-400">${inv.storeName} • ${inv.category}</div>
+            </td>
+            <td class="py-3 px-3 font-bold">${inv.amount} ج.م</td>
+            <td class="py-3 px-3 text-gold-600 font-extrabold">+${points} نقطة (${cbEgp} ج.م)</td>
+            <td class="py-3 px-3">${actionsHTML}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const storesContainer = document.getElementById('admin-stores-list');
+      storesContainer.innerHTML = appState.stores.map(s => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-xs text-navy-900">${s.name}</span>
+              ${!s.approved ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">طلب تسجيل جديد</span>' : ''}
+              <span class="text-[10px] bg-slate-200 text-navy-900 px-2 py-0.5 rounded-full font-bold">كلمة السر: ${s.password}</span>
+            </div>
+            <span class="text-[11px] text-slate-500">${s.category} • ${s.location}</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${!s.approved
+              ? `<button onclick="adminApproveStore('${s.id}')" class="bg-gold-500 text-navy-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl cursor-pointer">موافقة</button>`
+              : `<button onclick="adminToggleStore('${s.id}')" class="${s.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} text-[11px] font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">${s.active ? 'إيقاف' : 'تفعيل'}</button>`
+            }
+            <button onclick="adminChangeStorePassword('${s.id}')" class="bg-navy-900 text-gold-400 text-[11px] font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">تغيير السر</button>
+            <button onclick="adminDeleteStore('${s.id}')" class="bg-red-50 text-red-600 text-[11px] font-bold px-2 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+
+      const custContainer = document.getElementById('admin-customers-list');
+      custContainer.innerHTML = appState.customers.map(c => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+          <div>
+            <span class="font-extrabold text-xs text-navy-900 block">${c.name}</span>
+            <span class="text-[11px] text-slate-500">${c.email} • الرصيد: <strong class="text-navy-900">${c.points}</strong> نقطة</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="adminGrantBonusPoints('${c.id}')" class="bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl cursor-pointer">+100 نقطة</button>
+            <button onclick="adminToggleCustomer('${c.id}')" class="${c.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} text-[11px] font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">
+              ${c.active ? 'إيقاف' : 'تفعيل'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const adminProdTbody = document.getElementById('admin-products-tbody');
+      adminProdTbody.innerHTML = appState.products.map(p => {
+        const st = getStoreById(p.storeId);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-bold text-navy-900">${p.name}</td>
+            <td class="py-2.5 px-4 text-slate-600">${st.name}</td>
+            <td class="py-2.5 px-4 text-slate-600">${p.category}</td>
+            <td class="py-2.5 px-4 text-red-600 font-black">${p.price} ج.م</td>
+            <td class="py-2.5 px-4">${p.stock}</td>
+            <td class="py-2.5 px-4">
+              <button onclick="adminDeleteProduct('${p.id}')" class="bg-red-50 text-red-600 hover:bg-red-100 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">حذف المنتج</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adminApproveInvoice(invoiceId) {
+      if (!appState.auth.adminUnlocked) return;
+      const inv = appState.invoices.find(i => i.id === invoiceId);
+      if (!inv || inv.status !== 'pending') return;
+
+      inv.status = 'approved';
+      const { points } = calculateProductPoints(inv.amount, inv.category);
+      const cust = appState.customers.find(c => c.id === inv.customerId);
+      if (cust) {
+        cust.points += points;
+      }
+
+      saveState();
+      renderAdminDashboard();
+      showToast(`تم اعتماد الفاتورة ${inv.invoiceNumber} وإضافة +${points} نقطة للعميل!`);
+    }
+
+    function adminRejectInvoice(invoiceId) {
+      if (!appState.auth.adminUnlocked) return;
+      const inv = appState.invoices.find(i => i.id === invoiceId);
+      if (!inv) return;
+      inv.status = 'rejected';
+      saveState();
+      renderAdminDashboard();
+      showToast(`تم رفض الفاتورة ${inv.invoiceNumber}`, 'error');
+    }
+
+    function adminApproveStore(storeId) {
+      if (!appState.auth.adminUnlocked) return;
+      const store = appState.stores.find(s => s.id === storeId);
+      if (store) {
+        store.approved = true;
+        store.active = true;
+        saveState();
+        renderAdminDashboard();
+        showToast(`تمت الموافقة على معرض ${store.name} وتفعيله في التطبيق!`);
+      }
+    }
+
+    function adminToggleStore(storeId) {
+      if (!appState.auth.adminUnlocked) return;
+      const store = appState.stores.find(s => s.id === storeId);
+      if (store) {
+        store.active = !store.active;
+        saveState();
+        renderAdminDashboard();
+        showToast(store.active ? `تم تفعيل معرض ${store.name}` : `تم إيقاف معرض ${store.name}`, 'info');
+      }
+    }
+
+    function adminChangeStorePassword(storeId) {
+      if (!appState.auth.adminUnlocked) return;
+      const store = appState.stores.find(s => s.id === storeId);
+      if (!store) return;
+      const nextPass = store.password === 'store123' ? 'vip456' : 'store123';
+      store.password = nextPass;
+      saveState();
+      renderAdminDashboard();
+      showToast(`تم تحديث كلمة سر معرض ${store.name} إلى: ${nextPass}`, 'info');
+    }
+
+    function adminDeleteStore(storeId) {
+      if (!appState.auth.adminUnlocked) return;
+      appState.stores = appState.stores.filter(s => s.id !== storeId);
+      appState.products = appState.products.filter(p => p.storeId !== storeId);
+      saveState();
+      renderAdminDashboard();
+      showToast('تم حذف المعرض ومنتجاته', 'info');
+    }
+
+    function adminGrantBonusPoints(custId) {
+      if (!appState.auth.adminUnlocked) return;
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+      cust.points += 100;
+      appState.bonusHistory.unshift({
+        id: 'b_adm_' + Date.now(),
+        customerId: cust.id,
+        title: 'مكافأة إضافية من الإدارة',
+        points: 100,
+        date: 'الآن',
+        icon: 'fa-crown'
+      });
+      saveState();
+      renderAdminDashboard();
+      showToast(`تمت إضافة +100 نقطة لحساب ${cust.name}`);
+    }
+
+    function adminToggleCustomer(custId) {
+      if (!appState.auth.adminUnlocked) return;
+      const cust = appState.customers.find(c => c.id === custId);
+      if (cust) {
+        cust.active = !cust.active;
+        saveState();
+        renderAdminDashboard();
+        showToast(cust.active ? `تم تفعيل حساب ${cust.name}` : `تم إيقاف حساب ${cust.name}`, 'info');
+      }
+    }
+
+    function adminDeleteProduct(productId) {
+      if (!appState.auth.adminUnlocked) return;
+      appState.products = appState.products.filter(p => p.id !== productId);
+      saveState();
+      renderAdminDashboard();
+      showToast('تم حذف المنتج بواسطة الإدارة', 'info');
+    }
+
+    function updateSystemRates(e) {
+      e.preventDefault();
+      if (!appState.auth.adminUnlocked) return;
+      appState.config.commissionRate = parseFloat(document.getElementById('cfg-comm-rate').value) || 7;
+      appState.config.fashionCashback = parseFloat(document.getElementById('cfg-fashion-cb').value) || 2.5;
+      appState.config.electronicsCashback = parseFloat(document.getElementById('cfg-elec-cb').value) || 1.5;
+      appState.config.pointsPerEgp = parseInt(document.getElementById('cfg-points-per-egp').value, 10) || 4;
+
+      const newAdminPass = document.getElementById('cfg-admin-password').value.trim();
+      if (newAdminPass) {
+        appState.auth.adminPassword = newAdminPass;
+      }
+
+      saveState();
+      renderAdminDashboard();
+      renderAllCustomerViews();
+      showToast('تم حفظ الإعدادات وتحديث كلمة سر الإدارة بنجاح!');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(INITIAL_STATE));
+      selectedCategory = 'الكل';
+      renderCustomerSelectOptions();
+      renderAllCustomerViews();
+      updateLockIcons();
+      switchRole('customer');
+      showToast('تمت إعادة ضبط المصنع لكافة البيانات وكلمات السر الافتراضية', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCustomerSelectOptions();
+      renderAllCustomerViews();
+      updateLockIcons();
+      updateAdminPendingBadge();
+    });
+  </script>
+</body>
+</html>
